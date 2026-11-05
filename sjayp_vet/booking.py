@@ -231,8 +231,11 @@ def cancel(consult, role, reason=None):
 	if doc.payment_status == "Paid":
 		doc.refund_status = "Due" if refund else "Not Applicable"
 		doc.payout_status = "Withheld" if refund else "Due"
-	# Phase 5 processes refunds; Phase 6 removes the Meet event; Phase 10 records vet strikes.
-	doc.save(ignore_permissions=True)
+	doc.save(ignore_permissions=True)  # Phase 6 removes the Meet event; Phase 10 records vet strikes.
+	if refund and doc.payment_status == "Paid":
+		from sjayp_vet import payments  # local import: payments imports booking
+
+		payments.refund_consult(doc.name, reason or _("Cancelled by {0}").format(role))
 	return {"status": doc.status, "refund": refund}
 
 
@@ -271,15 +274,22 @@ def reschedule(consult, new_start):
 
 
 def expire_holds():
+	from sjayp_vet import payments  # local import: payments imports booking
+
 	tc = frappe.qb.DocType("Teleconsultation")
 	names = (
 		frappe.qb.from_(tc)
 		.select(tc.name)
 		.where(tc.status == "Pending Payment")
 		.where(tc.hold_expires_at <= now_datetime())
-		.for_update()
 		.run(pluck=True)
 	)
-	for name in names:  # Phase 5: verify with Paystack before expiring
-		frappe.db.set_value("Teleconsultation", name, "status", "Expired")
-	return names
+	expired = []
+	for name in names:
+		if payments.settle_before_expiry(name):
+			continue  # it was actually paid
+		doc = frappe.get_doc("Teleconsultation", name, for_update=True)
+		if doc.status == "Pending Payment":
+			frappe.db.set_value("Teleconsultation", name, "status", "Expired")
+			expired.append(name)
+	return expired
