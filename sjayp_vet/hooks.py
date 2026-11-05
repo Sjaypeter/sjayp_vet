@@ -29,6 +29,17 @@ website_route_rules = [
 	{"from_route": "/vet/<path:app_path>", "to_route": "vet"},
 ]
 
+# NDPA: what Frappe's Personal Data Deletion Request redacts. Consult and clinical records
+# are kept for veterinary record-keeping; they stay linked to the anonymised owner.
+user_data_fields = [
+	{
+		"doctype": "Pet Owner",
+		"filter_by": "user",
+		"redact_fields": ["full_name", "phone", "lga", "address"],
+		"partial": 1,
+	},
+]
+
 doc_events = {
 	"Vet Review": {
 		"validate": "sjayp_vet.reviews.validate_review",

@@ -92,18 +92,21 @@ def my_consults():
 
 
 @frappe.whitelist(methods=["POST"])
+@rate_limit(limit=20, seconds=60 * 60)
 def cancel(consult: str, reason: str | None = None):
 	_own_consult(consult)
 	return booking.cancel(consult, "Owner", reason)
 
 
 @frappe.whitelist(methods=["POST"])
+@rate_limit(limit=10, seconds=60 * 60)
 def reschedule(consult: str, scheduled_start: str):
 	_own_consult(consult)
 	return booking.reschedule(consult, scheduled_start)
 
 
 @frappe.whitelist(methods=["POST"])
+@rate_limit(limit=20, seconds=60 * 60)
 def vet_cancel(consult: str, reason: str):
 	vet = vet_of()
 	if not vet or frappe.db.get_value("Teleconsultation", consult, "vet") != vet:
