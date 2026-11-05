@@ -40,6 +40,7 @@ def make_bookable_vet(start="09:00:00", end="12:00:00"):
 			"phone": "0803 123 4567",
 			"verification_status": "Approved",
 			"paystack_recipient_code": "RCP_test",
+			"google_status": "Connected",
 			"licence_expiry": add_days(today(), 365),
 			"is_accepting_bookings": 1,
 			"species_treated": [{"species": "Dog"}],
@@ -59,3 +60,10 @@ def booking_day(days_ahead=2):
 
 def at(day, time_str):
 	return get_datetime(f"{day} {time_str}")
+
+
+def connect_google(vet):
+	from sjayp_vet import meet
+	from sjayp_vet.integrations import google
+
+	meet.save_connection(vet.name, "vet.calendar@gmail.com", "refresh-token", google.SCOPES)

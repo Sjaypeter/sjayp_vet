@@ -11,6 +11,7 @@ PUBLIC_FILTERS = {
 	"is_accepting_bookings": 1,
 	"bank_details_changed": 0,
 	"licence_expiry": [">", today()],
+	"google_status": "Connected",
 }
 
 

@@ -231,7 +231,11 @@ def cancel(consult, role, reason=None):
 	if doc.payment_status == "Paid":
 		doc.refund_status = "Due" if refund else "Not Applicable"
 		doc.payout_status = "Withheld" if refund else "Due"
-	doc.save(ignore_permissions=True)  # Phase 6 removes the Meet event; Phase 10 records vet strikes.
+	doc.save(ignore_permissions=True)
+	if doc.calendar_event_id:
+		frappe.enqueue(
+			"sjayp_vet.meet.delete_meet", consult=doc.name, queue="short", enqueue_after_commit=True
+		)
 	if refund and doc.payment_status == "Paid":
 		from sjayp_vet import payments  # local import: payments imports booking
 
@@ -269,7 +273,8 @@ def reschedule(consult, new_start):
 	doc.scheduled_start, doc.scheduled_end = start, end
 	if late:
 		doc.reschedule_count = cint(doc.reschedule_count) + 1
-	doc.save(ignore_permissions=True)  # Phase 6 moves the Meet event
+	doc.save(ignore_permissions=True)
+	frappe.enqueue("sjayp_vet.meet.move_meet", consult=doc.name, queue="short", enqueue_after_commit=True)
 	return {"scheduled_start": str(start), "scheduled_end": str(end)}
 
 

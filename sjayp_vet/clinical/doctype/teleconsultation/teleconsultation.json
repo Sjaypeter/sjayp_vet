@@ -19,6 +19,15 @@
   "scheduled_end",
   "hold_expires_at",
   "reschedule_count",
+  "video_section",
+  "meet_status",
+  "meet_url",
+  "calendar_event_id",
+  "meet_alerted",
+  "video_column",
+  "owner_joined_at",
+  "vet_joined_at",
+  "meet_error",
   "intake_section",
   "chief_complaint",
   "symptom_duration",
@@ -225,12 +234,68 @@
    "fieldtype": "Link",
    "label": "Follow-up Of",
    "options": "Teleconsultation"
+  },
+  {
+   "fieldname": "video_section",
+   "fieldtype": "Section Break",
+   "label": "Video Call"
+  },
+  {
+   "default": "Not Created",
+   "fieldname": "meet_status",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Meet Status",
+   "options": "Not Created\nPending\nCreated\nFailed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "meet_url",
+   "fieldtype": "Data",
+   "label": "Meet Link",
+   "options": "URL",
+   "read_only": 1
+  },
+  {
+   "fieldname": "calendar_event_id",
+   "fieldtype": "Data",
+   "label": "Calendar Event Id",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "meet_alerted",
+   "fieldtype": "Check",
+   "label": "Support Alerted",
+   "read_only": 1
+  },
+  {
+   "fieldname": "video_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "owner_joined_at",
+   "fieldtype": "Datetime",
+   "label": "Owner Joined At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "vet_joined_at",
+   "fieldtype": "Datetime",
+   "label": "Vet Joined At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "meet_error",
+   "fieldtype": "Small Text",
+   "label": "Meet Error",
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-11-05 17:26:10.657417",
+ "modified": "2026-11-05 17:52:32.520868",
  "modified_by": "Administrator",
  "module": "Clinical",
  "name": "Teleconsultation",

@@ -76,16 +76,16 @@ class Veterinarian(Document):
 		if turning_on and not self.can_accept_bookings():
 			frappe.throw(
 				_(
-					"You can accept bookings once you are approved, your licence is current and your bank account is verified."
+					"You can accept bookings once you are approved, your licence is current, your bank account is verified and your Google Calendar is connected."
 				)
 			)
 		if self.verification_status != "Approved":
 			self.is_accepting_bookings = 0
 
 	def can_accept_bookings(self):
-		# Phase 6 adds: Google account connected.
 		return (
-			self.verification_status == "Approved"
+			self.google_status == "Connected"
+			and self.verification_status == "Approved"
 			and bool(self.paystack_recipient_code)
 			and not self.bank_details_changed
 			and bool(self.licence_expiry)
