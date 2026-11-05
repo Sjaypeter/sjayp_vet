@@ -192,3 +192,34 @@ def referral_query(user=None):
 
 def referral_has_permission(doc, ptype=None, user=None, debug=False):
 	return _clinical_has_permission(doc, user)
+
+
+# ---------- Consultation Message (owner and vet of the consult) ----------
+def consultation_message_query(user=None):
+	user = user or frappe.session.user
+	if is_staff(user):
+		return ""
+	conditions = []
+	owner, vet = owner_of(user), vet_of(user)
+	if owner:
+		conditions.append(f"`pet_owner` = {frappe.db.escape(owner)}")
+	if vet:
+		conditions.append(f"`vet` = {frappe.db.escape(vet)}")
+	if not conditions:
+		return DENY_ALL
+	return (
+		"`tabConsultation Message`.`consult` in "
+		f"(select `name` from `tabTeleconsultation` where {' or '.join(conditions)})"
+	)
+
+
+def consultation_message_has_permission(doc, ptype=None, user=None, debug=False):
+	user = user or frappe.session.user
+	if is_staff(user):
+		return True
+	pet_owner, vet = frappe.db.get_value("Teleconsultation", doc.consult, ["pet_owner", "vet"]) or (
+		None,
+		None,
+	)
+	owner, own_vet = owner_of(user), vet_of(user)
+	return (bool(owner) and pet_owner == owner) or (bool(own_vet) and vet == own_vet)
