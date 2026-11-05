@@ -1,0 +1,408 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "autoname": "format:VET-{#####}",
+ "creation": "2026-11-05 16:46:39.127966",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "profile_section",
+  "user",
+  "full_name",
+  "photo",
+  "profile_column",
+  "years_of_experience",
+  "is_accepting_bookings",
+  "bio_section",
+  "bio",
+  "specialties",
+  "species_treated",
+  "fees_section",
+  "fees",
+  "availability_section",
+  "availability",
+  "licence_section",
+  "vcn_registration_no",
+  "licence_expiry",
+  "licence_file",
+  "bank_column",
+  "bank_code",
+  "account_number",
+  "status_section",
+  "verification_status",
+  "account_name",
+  "paystack_recipient_code",
+  "bank_details_changed",
+  "status_column",
+  "google_status",
+  "rating_avg",
+  "rating_count"
+ ],
+ "fields": [
+  {
+   "fieldname": "profile_section",
+   "fieldtype": "Section Break",
+   "label": "Public Profile"
+  },
+  {
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "label": "User",
+   "options": "User",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "full_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Full Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "photo",
+   "fieldtype": "Attach Image",
+   "label": "Photo"
+  },
+  {
+   "fieldname": "profile_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "years_of_experience",
+   "fieldtype": "Int",
+   "label": "Years Of Experience"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_accepting_bookings",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Is Accepting Bookings"
+  },
+  {
+   "fieldname": "bio_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "bio",
+   "fieldtype": "Text",
+   "label": "Bio"
+  },
+  {
+   "fieldname": "specialties",
+   "fieldtype": "Table MultiSelect",
+   "label": "Specialties",
+   "options": "Vet Specialty Item"
+  },
+  {
+   "fieldname": "species_treated",
+   "fieldtype": "Table MultiSelect",
+   "label": "Species Treated",
+   "options": "Vet Species Item"
+  },
+  {
+   "fieldname": "fees_section",
+   "fieldtype": "Section Break",
+   "label": "Fees"
+  },
+  {
+   "fieldname": "fees",
+   "fieldtype": "Table",
+   "label": "Fees",
+   "options": "Vet Fee"
+  },
+  {
+   "fieldname": "availability_section",
+   "fieldtype": "Section Break",
+   "label": "Weekly Availability"
+  },
+  {
+   "fieldname": "availability",
+   "fieldtype": "Table",
+   "label": "Availability",
+   "options": "Vet Weekly Availability"
+  },
+  {
+   "fieldname": "licence_section",
+   "fieldtype": "Section Break",
+   "label": "Licence and Bank (private)"
+  },
+  {
+   "fieldname": "vcn_registration_no",
+   "fieldtype": "Data",
+   "label": "VCN Registration No.",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "licence_expiry",
+   "fieldtype": "Date",
+   "label": "Licence Expiry",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "licence_file",
+   "fieldtype": "Attach",
+   "label": "Licence File",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "bank_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "bank_code",
+   "fieldtype": "Data",
+   "label": "Bank Code",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "account_number",
+   "fieldtype": "Data",
+   "label": "Account Number",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "status_section",
+   "fieldtype": "Section Break",
+   "label": "Verification and Status"
+  },
+  {
+   "default": "Draft",
+   "fieldname": "verification_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Verification Status",
+   "options": "Draft\nSubmitted\nUnder Review\nApproved\nRejected\nSuspended",
+   "permlevel": 2
+  },
+  {
+   "fieldname": "account_name",
+   "fieldtype": "Data",
+   "label": "Resolved Account Name",
+   "permlevel": 2
+  },
+  {
+   "fieldname": "paystack_recipient_code",
+   "fieldtype": "Data",
+   "label": "Paystack Recipient Code",
+   "permlevel": 2
+  },
+  {
+   "default": "0",
+   "fieldname": "bank_details_changed",
+   "fieldtype": "Check",
+   "label": "Bank Details Changed",
+   "permlevel": 2
+  },
+  {
+   "fieldname": "status_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Not Connected",
+   "fieldname": "google_status",
+   "fieldtype": "Select",
+   "label": "Google Status",
+   "options": "Not Connected\nConnected\nExpired",
+   "permlevel": 2
+  },
+  {
+   "fieldname": "rating_avg",
+   "fieldtype": "Float",
+   "label": "Rating",
+   "permlevel": 2,
+   "precision": "2"
+  },
+  {
+   "fieldname": "rating_count",
+   "fieldtype": "Int",
+   "label": "Rating Count",
+   "permlevel": 2
+  }
+ ],
+ "grid_page_length": 50,
+ "image_field": "photo",
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-11-05 16:46:39.127966",
+ "modified_by": "Administrator",
+ "module": "Telemedicine",
+ "name": "Veterinarian",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Platform Admin",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "permlevel": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "permlevel": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Platform Admin",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "permlevel": 2,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "permlevel": 2,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Platform Admin",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Vet Verifier",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "permlevel": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Vet Verifier",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "permlevel": 2,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Vet Verifier",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Veterinarian",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "permlevel": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Veterinarian",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "permlevel": 2,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Veterinarian",
+   "share": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Vet Applicant",
+   "share": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "permlevel": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Vet Applicant",
+   "share": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "permlevel": 2,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Vet Applicant",
+   "share": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "search_fields": "full_name,verification_status",
+ "show_title_field_in_link": 1,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "full_name",
+ "track_changes": 1
+}
