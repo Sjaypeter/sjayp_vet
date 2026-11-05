@@ -289,6 +289,7 @@ permission_query_conditions = {
 	"Pet": "sjayp_vet.permissions.pet_query",
 	"Veterinarian": "sjayp_vet.permissions.veterinarian_query",
 	"Vet Time Off": "sjayp_vet.permissions.vet_time_off_query",
+	"Teleconsultation": "sjayp_vet.permissions.teleconsultation_query",
 }
 
 has_permission = {
@@ -296,8 +297,10 @@ has_permission = {
 	"Pet": "sjayp_vet.permissions.pet_has_permission",
 	"Veterinarian": "sjayp_vet.permissions.veterinarian_has_permission",
 	"Vet Time Off": "sjayp_vet.permissions.vet_time_off_has_permission",
+	"Teleconsultation": "sjayp_vet.permissions.teleconsultation_has_permission",
 }
 
 scheduler_events = {
+	"cron": {"*/5 * * * *": ["sjayp_vet.tasks.every_five_minutes"]},
 	"daily": ["sjayp_vet.tasks.daily"],
 }

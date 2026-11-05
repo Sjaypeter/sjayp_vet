@@ -12,6 +12,8 @@
   "hold_minutes",
   "min_checkout_minutes",
   "max_active_holds",
+  "booking_lead_minutes",
+  "booking_horizon_days",
   "booking_column",
   "join_window_minutes",
   "no_show_grace_minutes",
@@ -148,13 +150,25 @@
    "fieldname": "strike_window_days",
    "fieldtype": "Int",
    "label": "Strike Window (days)"
+  },
+  {
+   "default": "60",
+   "fieldname": "booking_lead_minutes",
+   "fieldtype": "Int",
+   "label": "Book At Least (minutes ahead)"
+  },
+  {
+   "default": "30",
+   "fieldname": "booking_horizon_days",
+   "fieldtype": "Int",
+   "label": "Book Up To (days ahead)"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-11-05 16:24:10.650512",
+ "modified": "2026-11-05 17:26:10.348918",
  "modified_by": "Administrator",
  "module": "Telemedicine",
  "name": "Telemedicine Settings",

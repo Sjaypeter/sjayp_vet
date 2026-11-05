@@ -1,0 +1,299 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "autoname": "TC-.YYYY.-.#####",
+ "creation": "2026-11-05 17:26:10.564298",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "pet_owner",
+  "pet",
+  "vet",
+  "consultation_type",
+  "parent_consult",
+  "schedule_column",
+  "status",
+  "scheduled_start",
+  "scheduled_end",
+  "hold_expires_at",
+  "reschedule_count",
+  "intake_section",
+  "chief_complaint",
+  "symptom_duration",
+  "fees_section",
+  "fee",
+  "platform_fee",
+  "vet_share",
+  "payment_column",
+  "payment_status",
+  "refund_status",
+  "payout_status",
+  "paid_on",
+  "cancellation_section",
+  "cancelled_on",
+  "cancelled_by",
+  "cancellation_column",
+  "cancelled_by_role",
+  "cancel_reason"
+ ],
+ "fields": [
+  {
+   "fieldname": "pet_owner",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Pet Owner",
+   "options": "Pet Owner",
+   "reqd": 1
+  },
+  {
+   "fieldname": "pet",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Pet",
+   "options": "Pet"
+  },
+  {
+   "fieldname": "vet",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Vet",
+   "options": "Veterinarian",
+   "reqd": 1
+  },
+  {
+   "fieldname": "consultation_type",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Consultation Type",
+   "options": "Consultation Type",
+   "reqd": 1
+  },
+  {
+   "fieldname": "schedule_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Pending Payment",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Pending Payment\nExpired\nConfirmed\nIn Progress\nAwaiting Notes\nCompleted\nClosed\nCancelled\nNo-Show Review\nOwner No-Show\nVet No-Show",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "scheduled_start",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Scheduled Start",
+   "reqd": 1
+  },
+  {
+   "fieldname": "scheduled_end",
+   "fieldtype": "Datetime",
+   "label": "Scheduled End",
+   "reqd": 1
+  },
+  {
+   "fieldname": "hold_expires_at",
+   "fieldtype": "Datetime",
+   "label": "Hold Expires At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reschedule_count",
+   "fieldtype": "Int",
+   "label": "Late Reschedules Used",
+   "read_only": 1
+  },
+  {
+   "fieldname": "intake_section",
+   "fieldtype": "Section Break",
+   "label": "Intake"
+  },
+  {
+   "fieldname": "chief_complaint",
+   "fieldtype": "Small Text",
+   "label": "Chief Complaint"
+  },
+  {
+   "fieldname": "symptom_duration",
+   "fieldtype": "Data",
+   "label": "Symptom Duration"
+  },
+  {
+   "fieldname": "fees_section",
+   "fieldtype": "Section Break",
+   "label": "Fees and Payment"
+  },
+  {
+   "fieldname": "fee",
+   "fieldtype": "Currency",
+   "label": "Fee",
+   "read_only": 1
+  },
+  {
+   "fieldname": "platform_fee",
+   "fieldtype": "Currency",
+   "label": "Platform Fee",
+   "read_only": 1
+  },
+  {
+   "fieldname": "vet_share",
+   "fieldtype": "Currency",
+   "label": "Vet Share",
+   "read_only": 1
+  },
+  {
+   "fieldname": "payment_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Unpaid",
+   "fieldname": "payment_status",
+   "fieldtype": "Select",
+   "label": "Payment Status",
+   "options": "Unpaid\nPaid\nRefunded",
+   "read_only": 1
+  },
+  {
+   "default": "Not Applicable",
+   "fieldname": "refund_status",
+   "fieldtype": "Select",
+   "label": "Refund Status",
+   "options": "Not Applicable\nDue\nProcessing\nRefunded\nFailed",
+   "read_only": 1
+  },
+  {
+   "default": "Not Due",
+   "fieldname": "payout_status",
+   "fieldtype": "Select",
+   "label": "Payout Status",
+   "options": "Not Due\nDue\nPaid\nWithheld",
+   "read_only": 1
+  },
+  {
+   "fieldname": "paid_on",
+   "fieldtype": "Datetime",
+   "label": "Paid On",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "cancellation_section",
+   "fieldtype": "Section Break",
+   "label": "Cancellation"
+  },
+  {
+   "fieldname": "cancelled_on",
+   "fieldtype": "Datetime",
+   "label": "Cancelled On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cancelled_by",
+   "fieldtype": "Link",
+   "label": "Cancelled By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cancellation_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "cancelled_by_role",
+   "fieldtype": "Select",
+   "label": "Cancelled By Role",
+   "options": "\nOwner\nVet\nSupport\nSystem",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cancel_reason",
+   "fieldtype": "Small Text",
+   "label": "Cancel Reason",
+   "read_only": 1
+  },
+  {
+   "fieldname": "parent_consult",
+   "fieldtype": "Link",
+   "label": "Follow-up Of",
+   "options": "Teleconsultation"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-11-05 17:26:10.657417",
+ "modified_by": "Administrator",
+ "module": "Clinical",
+ "name": "Teleconsultation",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Platform Admin",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Vet Verifier",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Veterinarian",
+   "share": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Pet Owner",
+   "share": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "scheduled_start",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

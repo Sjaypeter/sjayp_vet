@@ -2,6 +2,12 @@ import frappe
 from frappe import _
 from frappe.utils import today
 
+from sjayp_vet import booking
+
+
+def every_five_minutes():
+	booking.expire_holds()
+
 
 def daily():
 	pause_vets_with_expired_licences()
