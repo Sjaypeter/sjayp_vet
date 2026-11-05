@@ -53,6 +53,7 @@ permission_query_conditions = {
 	"Consultation Message": "sjayp_vet.permissions.consultation_message_query",
 	"Vet Review": "sjayp_vet.permissions.vet_review_query",
 	"Vet Strike": "sjayp_vet.permissions.vet_strike_query",
+	"Vet Payout": "sjayp_vet.permissions.vet_payout_query",
 }
 
 has_permission = {
@@ -68,6 +69,7 @@ has_permission = {
 	"Consultation Message": "sjayp_vet.permissions.consultation_message_has_permission",
 	"Vet Review": "sjayp_vet.permissions.vet_review_has_permission",
 	"Vet Strike": "sjayp_vet.permissions.vet_strike_has_permission",
+	"Vet Payout": "sjayp_vet.permissions.vet_payout_has_permission",
 }
 
 scheduler_events = {
@@ -77,7 +79,8 @@ scheduler_events = {
 			"sjayp_vet.tasks.send_notifications",
 			"sjayp_vet.tasks.watch_attendance",
 		],
+		"0 10 * * *": ["sjayp_vet.tasks.weekly_payouts"],
 	},
-	"hourly": ["sjayp_vet.tasks.hourly"],
+	"hourly": ["sjayp_vet.tasks.hourly", "sjayp_vet.tasks.payouts_hourly"],
 	"daily": ["sjayp_vet.tasks.daily"],
 }

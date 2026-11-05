@@ -202,7 +202,7 @@
    "fieldname": "payout_status",
    "fieldtype": "Select",
    "label": "Payout Status",
-   "options": "Not Due\nDue\nPaid\nWithheld",
+   "options": "Not Due\nDue\nProcessing\nPaid\nWithheld",
    "read_only": 1
   },
   {
@@ -417,7 +417,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-11-05 19:51:37.748495",
+ "modified": "2026-11-05 20:26:03.777184",
  "modified_by": "Administrator",
  "module": "Clinical",
  "name": "Teleconsultation",
