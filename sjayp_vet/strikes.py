@@ -62,15 +62,13 @@ def suspend_for_strikes(vet, limit, window):
 def record_vet_cancellations():
 	"""Strike for every recent cancellation made by the vet (booking.cancel with role Vet)."""
 	since = add_days(now_datetime(), -CANCEL_LOOKBACK_DAYS)
-	rows = frappe.get_all(
+	names = frappe.get_all(
 		TC,
-		filters=[["status", "=", "Cancelled"], ["modified", ">=", since]],
-		fields=["name", "vet", "cancelled_by"],
+		filters=[["status", "=", "Cancelled"], ["cancelled_by_role", "=", "Vet"], ["modified", ">=", since]],
+		fields=["name", "vet"],
 	)
 	added = []
-	for row in rows:
-		if row.cancelled_by not in ("Vet", frappe.db.get_value("Veterinarian", row.vet, "user")):
-			continue
+	for row in names:
 		if add_strike(row.vet, row.name, _("Cancelled a confirmed consultation.")):
 			added.append(row.name)
 	return added

@@ -1,4 +1,4 @@
-from unittest.mock import patch
+from unittest.mock import ANY, patch
 
 import frappe
 from frappe.tests import IntegrationTestCase
@@ -54,7 +54,7 @@ class TestNoShows(IntegrationTestCase):
 		self.flag()
 		with patch("sjayp_vet.payments.refund_consult", autospec=True) as refund:
 			no_shows.decide(self.c.name, "Vet No-Show", "Vet never joined")
-		refund.assert_called_once()
+		refund.assert_called_once_with(self.c.name, ANY)
 		row = frappe.db.get_value(TC, self.c.name, ["status", "payout_status"], as_dict=True)
 		self.assertEqual((row.status, row.payout_status), ("Vet No-Show", "Withheld"))
 		self.assertTrue(frappe.db.exists("Vet Strike", {"consult": self.c.name, "vet": self.c.vet.name}))
@@ -99,13 +99,13 @@ class TestStrikes(IntegrationTestCase):
 
 	def test_vet_cancellation_adds_one_strike(self):
 		c = confirmed_consult(vet=self.vet)
-		frappe.db.set_value(TC, c.name, {"status": "Cancelled", "cancelled_by": "Vet"})
+		frappe.db.set_value(TC, c.name, {"status": "Cancelled", "cancelled_by_role": "Vet"})
 		self.assertIn(c.name, strikes.record_vet_cancellations())
 		self.assertNotIn(c.name, strikes.record_vet_cancellations())
 		self.assertEqual(frappe.db.count("Vet Strike", {"consult": c.name}), 1)
 
 	def test_owner_cancellation_adds_no_strike(self):
 		c = confirmed_consult(vet=self.vet)
-		frappe.db.set_value(TC, c.name, {"status": "Cancelled", "cancelled_by": "Owner"})
+		frappe.db.set_value(TC, c.name, {"status": "Cancelled", "cancelled_by_role": "Owner"})
 		strikes.record_vet_cancellations()
 		self.assertFalse(frappe.db.exists("Vet Strike", {"consult": c.name}))

@@ -74,7 +74,7 @@ def decide(consult, decision, note=None):
 
 	if decision == "Vet No-Show":
 		if doc.payment_status == "Paid":
-			payments.refund_consult(doc, _("The vet did not attend."))
+			payments.refund_consult(doc.name, _("The vet did not attend."))
 		strikes.add_strike(doc.vet, doc.name, _("Did not attend the consultation."))
 
 	notifications.no_show_outcome(doc)
