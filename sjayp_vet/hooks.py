@@ -319,3 +319,8 @@ scheduler_events = {
 	"cron": {"*/5 * * * *": ["sjayp_vet.tasks.every_five_minutes"]},
 	"daily": ["sjayp_vet.tasks.daily"],
 }
+
+website_route_rules = [
+	{"from_route": "/vet/<path:app_path>", "to_route": "vet"},
+	{"from_route": "/sjayp_vet/<path:app_path>", "to_route": "sjayp_vet"},
+]

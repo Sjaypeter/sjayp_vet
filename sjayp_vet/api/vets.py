@@ -4,6 +4,7 @@ from frappe.rate_limiter import rate_limit
 from frappe.utils import cint, today
 
 from sjayp_vet import booking
+from sjayp_vet.constants import NIGERIAN_STATES
 
 PUBLIC_FIELDS = ("name", "full_name", "photo", "bio", "years_of_experience", "rating_avg", "rating_count")
 PUBLIC_FILTERS = {
@@ -83,3 +84,28 @@ def get_slots(vet: str, consultation_type: str, date: str):
 		{"start": str(start), "end": str(end)}
 		for start, end in booking.generate_slots(vet_doc, consultation_type, date)
 	]
+
+
+# Security review: public reference lists (species, breeds, consultation types); no personal data.
+@frappe.whitelist(allow_guest=True)  # nosemgrep
+def reference_data():
+	return {
+		"species": frappe.get_all("Species", pluck="name", order_by="name"),
+		"breeds": frappe.get_all("Breed", fields=["name", "breed_name", "species"], order_by="breed_name"),
+		"specialties": frappe.get_all("Vet Specialty", pluck="name", order_by="name"),
+		"consultation_types": frappe.get_all(
+			"Consultation Type",
+			filters={"is_active": 1},
+			fields=[
+				"name",
+				"duration_minutes",
+				"requires_pet",
+				"requires_parent_consult",
+				"min_fee",
+				"max_fee",
+				"description",
+			],
+			order_by="duration_minutes desc",
+		),
+		"states": list(NIGERIAN_STATES),
+	}

@@ -53,3 +53,7 @@ jspm_packages/
 
 # Aider AI Chat
 .aider*
+
+# Built by the frontend
+sjayp_vet/public/frontend
+sjayp_vet/www/sjayp_vet.html

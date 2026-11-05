@@ -53,13 +53,33 @@ def create_hold(
 
 @frappe.whitelist()
 def my_consults():
-	return frappe.get_all(
+	rows = frappe.get_all(
 		"Teleconsultation",
 		filters={"pet_owner": current_owner(), "status": ["!=", "Expired"]},
-		fields=list(SUMMARY_FIELDS),
+		fields=[*SUMMARY_FIELDS, "outcome"],
 		order_by="scheduled_start desc",
 		limit=50,
 	)
+	vets = list({r.vet for r in rows})
+	pets = list({r.pet for r in rows if r.pet})
+	vet_names = (
+		dict(
+			frappe.get_all(
+				"Veterinarian", filters={"name": ["in", vets]}, fields=["name", "full_name"], as_list=True
+			)
+		)
+		if vets
+		else {}
+	)
+	pet_names = (
+		dict(frappe.get_all("Pet", filters={"name": ["in", pets]}, fields=["name", "pet_name"], as_list=True))
+		if pets
+		else {}
+	)
+	for row in rows:
+		row.vet_name = vet_names.get(row.vet)
+		row.pet_name = pet_names.get(row.pet)
+	return rows
 
 
 @frappe.whitelist(methods=["POST"])

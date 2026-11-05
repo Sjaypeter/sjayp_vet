@@ -14,6 +14,8 @@ def _create_user(email, full_name, password, role):
 	full_name = (full_name or "").strip()
 	if not full_name:
 		frappe.throw(_("Full name is required."))
+	if len(password or "") < 8:
+		frappe.throw(_("Use a password of at least 8 characters."))
 	if frappe.db.exists("User", email):
 		frappe.throw(_("An account with this email already exists. Please log in."))
 
