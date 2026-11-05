@@ -42,7 +42,7 @@ class Teleconsultation(Document):
 		paid_on: DF.Datetime | None
 		parent_consult: DF.Link | None
 		payment_status: DF.Literal["Unpaid", "Paid", "Refunded"]
-		payout_status: DF.Literal["Not Due", "Due", "Paid", "Withheld"]
+		payout_status: DF.Literal["Not Due", "Due", "Processing", "Paid", "Withheld"]
 		pet: DF.Link | None
 		pet_owner: DF.Link
 		platform_fee: DF.Currency

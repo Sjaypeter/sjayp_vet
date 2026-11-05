@@ -2,7 +2,7 @@ import frappe
 from frappe import _
 from frappe.utils import today
 
-from sjayp_vet import booking, consultations, meet, no_shows, notifications, payments, strikes
+from sjayp_vet import booking, consultations, meet, no_shows, notifications, payments, payouts, strikes
 
 
 def every_five_minutes():
@@ -23,6 +23,15 @@ def watch_attendance():
 
 def hourly():
 	consultations.close_finished()
+
+
+def payouts_hourly():
+	payouts.mark_due()
+	payouts.check_open()
+
+
+def weekly_payouts():
+	payouts.run_weekly()
 
 
 def daily():

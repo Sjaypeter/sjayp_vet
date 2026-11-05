@@ -248,10 +248,18 @@ def vet_review_has_permission(doc, ptype=None, user=None, debug=False):
 	return (bool(owner) and doc.pet_owner == owner) or (bool(vet) and doc.vet == vet)
 
 
-# ---------- Vet Strike (staff, and the vet it is about) ----------
+# ---------- Vet Strike and Vet Payout (staff, and the vet they are about) ----------
 def vet_strike_query(user=None):
 	return _own_vet_query("Vet Strike", user)
 
 
 def vet_strike_has_permission(doc, ptype=None, user=None, debug=False):
+	return _own_vet_has_permission(doc, user)
+
+
+def vet_payout_query(user=None):
+	return _own_vet_query("Vet Payout", user)
+
+
+def vet_payout_has_permission(doc, ptype=None, user=None, debug=False):
 	return _own_vet_has_permission(doc, user)
