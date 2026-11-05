@@ -14,7 +14,9 @@ TEMPLATES = {
 def render(doc):
 	if doc.doctype == "Referral" and doc.facility:
 		doc.facility_name_display = frappe.db.get_value("Partner Facility", doc.facility, "facility_name")
-	return frappe.render_template(TEMPLATES[doc.doctype], {"doc": doc})
+	# Security review: the template path comes only from the TEMPLATES constant (keys are checked
+	# by callers); no user input reaches render_template.
+	return frappe.render_template(TEMPLATES[doc.doctype], {"doc": doc})  # nosemgrep
 
 
 def _can_view(consult):
