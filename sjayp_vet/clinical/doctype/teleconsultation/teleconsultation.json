@@ -52,7 +52,18 @@
   "cancelled_by",
   "cancellation_column",
   "cancelled_by_role",
-  "cancel_reason"
+  "cancel_reason",
+  "notifications_section",
+  "confirmation_sent",
+  "reminder_24h_sent",
+  "notifications_column",
+  "reminder_30m_sent",
+  "no_show_section",
+  "no_show_flagged_on",
+  "no_show_decision",
+  "no_show_column",
+  "no_show_decided_by",
+  "no_show_note"
  ],
  "fields": [
   {
@@ -338,12 +349,75 @@
    "fieldtype": "Datetime",
    "label": "Follow-up Chat Until",
    "read_only": 1
+  },
+  {
+   "fieldname": "notifications_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "confirmation_sent",
+   "fieldtype": "Check",
+   "label": "Confirmation Sent",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "reminder_24h_sent",
+   "fieldtype": "Check",
+   "label": "Reminder 24H Sent",
+   "read_only": 1
+  },
+  {
+   "fieldname": "notifications_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "reminder_30m_sent",
+   "fieldtype": "Check",
+   "label": "Reminder 30M Sent",
+   "read_only": 1
+  },
+  {
+   "fieldname": "no_show_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "no_show_flagged_on",
+   "fieldtype": "Datetime",
+   "label": "No Show Flagged On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "no_show_decision",
+   "fieldtype": "Select",
+   "label": "No Show Decision",
+   "options": "\nOwner No-Show\nVet No-Show\nConsult Happened",
+   "read_only": 1
+  },
+  {
+   "fieldname": "no_show_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "no_show_decided_by",
+   "fieldtype": "Link",
+   "label": "No Show Decided By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "no_show_note",
+   "fieldtype": "Small Text",
+   "label": "No Show Note",
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-11-05 18:32:02.309629",
+ "modified": "2026-11-05 19:51:37.748495",
  "modified_by": "Administrator",
  "module": "Clinical",
  "name": "Teleconsultation",

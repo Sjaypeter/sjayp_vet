@@ -2,13 +2,23 @@ import frappe
 from frappe import _
 from frappe.utils import today
 
-from sjayp_vet import booking, consultations, meet, payments
+from sjayp_vet import booking, consultations, meet, no_shows, notifications, payments, strikes
 
 
 def every_five_minutes():
 	booking.expire_holds()
 	payments.submit_pending_refunds()
 	meet.retry_missing_meet_links()
+
+
+def send_notifications():
+	notifications.send_confirmations()
+	notifications.send_reminders()
+
+
+def watch_attendance():
+	no_shows.flag_overdue()
+	strikes.record_vet_cancellations()
 
 
 def hourly():

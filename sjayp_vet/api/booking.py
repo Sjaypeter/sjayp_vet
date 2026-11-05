@@ -60,6 +60,7 @@ def my_consults():
 		order_by="scheduled_start desc",
 		limit=50,
 	)
+	names = [r.name for r in rows]
 	vets = list({r.vet for r in rows})
 	pets = list({r.pet for r in rows if r.pet})
 	vet_names = (
@@ -76,11 +77,17 @@ def my_consults():
 		if pets
 		else {}
 	)
-	unread = chat.unread_counts([r.name for r in rows], "Owner")
+	reviewed = (
+		set(frappe.get_all("Vet Review", filters={"consult": ["in", names]}, pluck="consult"))
+		if names
+		else set()
+	)
+	unread = chat.unread_counts(names, "Owner")
 	for row in rows:
 		row.vet_name = vet_names.get(row.vet)
 		row.pet_name = pet_names.get(row.pet)
 		row.unread = unread.get(row.name, 0)
+		row.reviewed = row.name in reviewed
 	return rows
 
 
