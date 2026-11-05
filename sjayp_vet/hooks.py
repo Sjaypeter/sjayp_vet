@@ -282,6 +282,13 @@ fixtures = [
 			["name", "in", ["Platform Admin", "Vet Verifier", "Veterinarian", "Vet Applicant", "Pet Owner"]]
 		],
 	},
+	{
+		"dt": "Property Setter",
+		"filters": [
+			["doc_type", "in", ["Vet Prescription", "Referral"]],
+			["property", "=", "default_print_format"],
+		],
+	},
 ]
 
 permission_query_conditions = {
@@ -291,6 +298,9 @@ permission_query_conditions = {
 	"Vet Time Off": "sjayp_vet.permissions.vet_time_off_query",
 	"Teleconsultation": "sjayp_vet.permissions.teleconsultation_query",
 	"Vet Google Connection": "sjayp_vet.permissions.vet_google_connection_query",
+	"Consult Note": "sjayp_vet.permissions.consult_note_query",
+	"Vet Prescription": "sjayp_vet.permissions.vet_prescription_query",
+	"Referral": "sjayp_vet.permissions.referral_query",
 }
 
 has_permission = {
@@ -300,6 +310,9 @@ has_permission = {
 	"Vet Time Off": "sjayp_vet.permissions.vet_time_off_has_permission",
 	"Teleconsultation": "sjayp_vet.permissions.teleconsultation_has_permission",
 	"Vet Google Connection": "sjayp_vet.permissions.vet_google_connection_has_permission",
+	"Consult Note": "sjayp_vet.permissions.consult_note_has_permission",
+	"Vet Prescription": "sjayp_vet.permissions.vet_prescription_has_permission",
+	"Referral": "sjayp_vet.permissions.referral_has_permission",
 }
 
 scheduler_events = {

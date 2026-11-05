@@ -28,6 +28,13 @@
   "owner_joined_at",
   "vet_joined_at",
   "meet_error",
+  "clinical_section",
+  "started_on",
+  "ended_on",
+  "completed_on",
+  "clinical_column",
+  "outcome",
+  "follow_up_until",
   "intake_section",
   "chief_complaint",
   "symptom_duration",
@@ -290,12 +297,53 @@
    "fieldtype": "Small Text",
    "label": "Meet Error",
    "read_only": 1
+  },
+  {
+   "fieldname": "clinical_section",
+   "fieldtype": "Section Break",
+   "label": "Consultation"
+  },
+  {
+   "fieldname": "started_on",
+   "fieldtype": "Datetime",
+   "label": "Started On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ended_on",
+   "fieldtype": "Datetime",
+   "label": "Ended On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "completed_on",
+   "fieldtype": "Datetime",
+   "label": "Completed On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "clinical_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "outcome",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Outcome",
+   "options": "\nResolved\nPrescription issued\nReferred\nNeeds physical exam",
+   "read_only": 1
+  },
+  {
+   "fieldname": "follow_up_until",
+   "fieldtype": "Datetime",
+   "label": "Follow-up Chat Until",
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-11-05 17:52:32.520868",
+ "modified": "2026-11-05 18:32:02.309629",
  "modified_by": "Administrator",
  "module": "Clinical",
  "name": "Teleconsultation",

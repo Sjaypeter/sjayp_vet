@@ -146,3 +146,49 @@ def vet_google_connection_has_permission(doc, ptype=None, user=None, debug=False
 		return True
 	vet = vet_of(user)
 	return bool(vet) and doc.vet == vet
+
+
+# ---------- Clinical records (Consult Note, Vet Prescription, Referral) ----------
+def _clinical_query(doctype, user):
+	user = user or frappe.session.user
+	if is_staff(user):
+		return ""
+	vet = vet_of(user)
+	if not vet:
+		return DENY_ALL
+	return (
+		f"`tab{doctype}`.`consult` in "
+		f"(select `name` from `tabTeleconsultation` where `vet` = {frappe.db.escape(vet)})"
+	)
+
+
+def _clinical_has_permission(doc, user):
+	user = user or frappe.session.user
+	if is_staff(user):
+		return True
+	vet = vet_of(user)
+	return bool(vet and doc.consult) and frappe.db.get_value("Teleconsultation", doc.consult, "vet") == vet
+
+
+def consult_note_query(user=None):
+	return _clinical_query("Consult Note", user)
+
+
+def consult_note_has_permission(doc, ptype=None, user=None, debug=False):
+	return _clinical_has_permission(doc, user)
+
+
+def vet_prescription_query(user=None):
+	return _clinical_query("Vet Prescription", user)
+
+
+def vet_prescription_has_permission(doc, ptype=None, user=None, debug=False):
+	return _clinical_has_permission(doc, user)
+
+
+def referral_query(user=None):
+	return _clinical_query("Referral", user)
+
+
+def referral_has_permission(doc, ptype=None, user=None, debug=False):
+	return _clinical_has_permission(doc, user)
