@@ -1,0 +1,188 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "creation": "2026-11-05 16:24:10.650512",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "commission_section",
+  "commission_percent",
+  "booking_section",
+  "hold_minutes",
+  "min_checkout_minutes",
+  "max_active_holds",
+  "booking_column",
+  "join_window_minutes",
+  "no_show_grace_minutes",
+  "cancellation_section",
+  "refund_cutoff_hours",
+  "reschedule_cutoff_hours",
+  "max_free_reschedules",
+  "chat_section",
+  "chat_window_days",
+  "payout_section",
+  "payout_weekday",
+  "payout_delay_hours",
+  "payout_column",
+  "strike_limit",
+  "strike_window_days"
+ ],
+ "fields": [
+  {
+   "fieldname": "commission_section",
+   "fieldtype": "Section Break",
+   "label": "Commission"
+  },
+  {
+   "default": "15",
+   "fieldname": "commission_percent",
+   "fieldtype": "Percent",
+   "in_list_view": 1,
+   "label": "Platform Commission (%)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "booking_section",
+   "fieldtype": "Section Break",
+   "label": "Booking"
+  },
+  {
+   "default": "15",
+   "fieldname": "hold_minutes",
+   "fieldtype": "Int",
+   "label": "Slot Hold (minutes)"
+  },
+  {
+   "default": "5",
+   "fieldname": "min_checkout_minutes",
+   "fieldtype": "Int",
+   "label": "Minimum Hold Time Left to Pay (minutes)"
+  },
+  {
+   "default": "2",
+   "fieldname": "max_active_holds",
+   "fieldtype": "Int",
+   "label": "Max Unpaid Holds per Owner"
+  },
+  {
+   "fieldname": "booking_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "10",
+   "fieldname": "join_window_minutes",
+   "fieldtype": "Int",
+   "label": "Join Opens Before Start (minutes)"
+  },
+  {
+   "default": "15",
+   "fieldname": "no_show_grace_minutes",
+   "fieldtype": "Int",
+   "label": "No-Show Grace (minutes)"
+  },
+  {
+   "fieldname": "cancellation_section",
+   "fieldtype": "Section Break",
+   "label": "Cancellation and Refunds"
+  },
+  {
+   "default": "6",
+   "fieldname": "refund_cutoff_hours",
+   "fieldtype": "Int",
+   "label": "Full Refund If Cancelled At Least (hours before)"
+  },
+  {
+   "default": "1",
+   "fieldname": "reschedule_cutoff_hours",
+   "fieldtype": "Int",
+   "label": "Reschedule Allowed Until (hours before)"
+  },
+  {
+   "default": "1",
+   "fieldname": "max_free_reschedules",
+   "fieldtype": "Int",
+   "label": "Free Reschedules After Refund Cut-off"
+  },
+  {
+   "fieldname": "chat_section",
+   "fieldtype": "Section Break",
+   "label": "Follow-up Chat"
+  },
+  {
+   "default": "7",
+   "fieldname": "chat_window_days",
+   "fieldtype": "Int",
+   "label": "Free Chat After Completion (days)"
+  },
+  {
+   "fieldname": "payout_section",
+   "fieldtype": "Section Break",
+   "label": "Vet Payouts"
+  },
+  {
+   "default": "Monday",
+   "fieldname": "payout_weekday",
+   "fieldtype": "Select",
+   "label": "Payout Day",
+   "options": "Monday\nTuesday\nWednesday\nThursday\nFriday\nSaturday\nSunday"
+  },
+  {
+   "default": "72",
+   "fieldname": "payout_delay_hours",
+   "fieldtype": "Int",
+   "label": "Pay Out Consults Completed At Least (hours ago)"
+  },
+  {
+   "fieldname": "payout_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "3",
+   "fieldname": "strike_limit",
+   "fieldtype": "Int",
+   "label": "Strikes Before Auto-Suspension"
+  },
+  {
+   "default": "90",
+   "fieldname": "strike_window_days",
+   "fieldtype": "Int",
+   "label": "Strike Window (days)"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-11-05 16:24:10.650512",
+ "modified_by": "Administrator",
+ "module": "Telemedicine",
+ "name": "Telemedicine Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Platform Admin",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}
