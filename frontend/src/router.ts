@@ -9,8 +9,14 @@ const routes: RouteRecordRaw[] = [
 	{ path: '/pets', name: 'pets', component: () => import('./pages/Pets.vue'), meta: { owner: true } },
 	{ path: '/consults', name: 'consults', component: () => import('./pages/Consults.vue'), meta: { owner: true } },
 	{ path: '/payment', name: 'payment', component: () => import('./pages/Payment.vue'), meta: { owner: true } },
+	{ path: '/my-data', name: 'my-data', component: () => import('./pages/MyData.vue'), meta: { owner: true } },
 	{ path: '/become-a-vet', name: 'become-a-vet', component: () => import('./pages/VetSignup.vue') },
-	{ path: '/application', name: 'application', component: () => import('./pages/VetApplication.vue'), meta: { applicant: true } },
+	{
+		path: '/application',
+		name: 'application',
+		component: () => import('./pages/VetApplication.vue'),
+		meta: { applicant: true },
+	},
 	{ path: '/:pathMatch(.*)*', redirect: '/' },
 ]
 

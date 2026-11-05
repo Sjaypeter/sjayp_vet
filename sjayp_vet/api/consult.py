@@ -1,11 +1,13 @@
 import frappe
 from frappe import _
+from frappe.rate_limiter import rate_limit
 from frappe.utils import cint, now_datetime
 
 from sjayp_vet import booking, meet
 
 
 @frappe.whitelist(methods=["POST"])
+@rate_limit(limit=60, seconds=60 * 60)
 def join(consult: str):
 	doc = frappe.get_doc("Teleconsultation", consult)
 	owner_user = frappe.db.get_value("Pet Owner", doc.pet_owner, "user")
