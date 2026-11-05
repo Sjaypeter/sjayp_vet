@@ -121,7 +121,6 @@ DRUGS = [
 
 def after_install():
 	seed()
-	frappe.db.commit()
 
 
 def seed():
