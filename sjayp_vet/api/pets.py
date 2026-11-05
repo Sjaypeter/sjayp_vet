@@ -41,7 +41,7 @@ def list_pets():
 
 
 @frappe.whitelist()
-def get_pet(name):
+def get_pet(name: str):
 	pet = _get_own_pet(name)
 	data = {k: pet.get(k) for k in ("name", *PET_FIELDS)}
 	data["medical_history"] = [{k: row.get(k) for k in HISTORY_FIELDS} for row in pet.medical_history]
@@ -49,7 +49,7 @@ def get_pet(name):
 
 
 @frappe.whitelist(methods=["POST"])
-def save_pet(data):
+def save_pet(data: dict | str):
 	"""Create or update one of the caller's pets. Only whitelisted fields are written."""
 	data = frappe.parse_json(data)
 	if data.get("name"):
@@ -69,7 +69,7 @@ def save_pet(data):
 
 
 @frappe.whitelist(methods=["POST"])
-def archive_pet(name):
+def archive_pet(name: str):
 	pet = _get_own_pet(name)
 	pet.is_active = 0
 	pet.save(ignore_permissions=True)

@@ -1,6 +1,7 @@
 """Helpers for creating DocTypes from code in developer mode (used by phase bootstrap scripts)."""
 
 import frappe
+from frappe import _
 
 
 def field(fieldname, fieldtype="Data", label=None, **props):
@@ -36,7 +37,7 @@ FULL = [perm("System Manager", 1, 1, 1), perm("Platform Admin", 1, 1, 1)]
 
 def create_doctypes(specs):
 	if not frappe.conf.developer_mode:
-		frappe.throw("Turn on developer_mode for this site first.")
+		frappe.throw(_("Turn on developer_mode for this site first."))
 	for spec in specs:
 		if frappe.db.exists("DocType", spec["name"]):
 			print(f"skip {spec['name']} (exists)")

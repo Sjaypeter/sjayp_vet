@@ -41,8 +41,17 @@ def create_pet_owner(email, full_name, phone, password, state=None, consent=Fals
 	).insert(ignore_permissions=True)
 
 
-@frappe.whitelist(allow_guest=True, methods=["POST"])
+# Security review: public signup must be guest-accessible. It is POST-only, rate-limited
+# (5/hour per IP), consent-gated, and only ever creates a Website User with the Pet Owner role.
+@frappe.whitelist(allow_guest=True, methods=["POST"])  # nosemgrep
 @rate_limit(limit=5, seconds=60 * 60)
-def signup_owner(email, full_name, phone, password, state=None, consent=0):
+def signup_owner(
+	email: str,
+	full_name: str,
+	phone: str,
+	password: str,
+	state: str | None = None,
+	consent: int = 0,
+):
 	owner = create_pet_owner(email, full_name, phone, password, state, consent)
 	return {"user": owner.user, "pet_owner": owner.name}
