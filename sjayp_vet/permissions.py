@@ -40,6 +40,23 @@ def _vet_subquery(column, vet):
 	)
 
 
+def _own_vet_query(doctype, user):
+	"""Staff see all; a vet sees rows where `vet` is them; everyone else sees nothing."""
+	user = user or frappe.session.user
+	if is_staff(user):
+		return ""
+	vet = vet_of(user)
+	return f"`tab{doctype}`.`vet` = {frappe.db.escape(vet)}" if vet else DENY_ALL
+
+
+def _own_vet_has_permission(doc, user):
+	user = user or frappe.session.user
+	if is_staff(user):
+		return True
+	vet = vet_of(user)
+	return bool(vet) and doc.vet == vet
+
+
 # ---------- Pet Owner ----------
 def pet_owner_query(user=None):
 	user = user or frappe.session.user
@@ -94,19 +111,11 @@ def veterinarian_has_permission(doc, ptype=None, user=None, debug=False):
 
 # ---------- Vet Time Off ----------
 def vet_time_off_query(user=None):
-	user = user or frappe.session.user
-	if is_staff(user):
-		return ""
-	vet = vet_of(user)
-	return f"`tabVet Time Off`.`vet` = {frappe.db.escape(vet)}" if vet else DENY_ALL
+	return _own_vet_query("Vet Time Off", user)
 
 
 def vet_time_off_has_permission(doc, ptype=None, user=None, debug=False):
-	user = user or frappe.session.user
-	if is_staff(user):
-		return True
-	vet = vet_of(user)
-	return bool(vet) and doc.vet == vet
+	return _own_vet_has_permission(doc, user)
 
 
 # ---------- Teleconsultation ----------
@@ -133,19 +142,11 @@ def teleconsultation_has_permission(doc, ptype=None, user=None, debug=False):
 
 # ---------- Vet Google Connection ----------
 def vet_google_connection_query(user=None):
-	user = user or frappe.session.user
-	if is_staff(user):
-		return ""
-	vet = vet_of(user)
-	return f"`tabVet Google Connection`.`vet` = {frappe.db.escape(vet)}" if vet else DENY_ALL
+	return _own_vet_query("Vet Google Connection", user)
 
 
 def vet_google_connection_has_permission(doc, ptype=None, user=None, debug=False):
-	user = user or frappe.session.user
-	if is_staff(user):
-		return True
-	vet = vet_of(user)
-	return bool(vet) and doc.vet == vet
+	return _own_vet_has_permission(doc, user)
 
 
 # ---------- Clinical records (Consult Note, Vet Prescription, Referral) ----------
@@ -223,3 +224,34 @@ def consultation_message_has_permission(doc, ptype=None, user=None, debug=False)
 	)
 	owner, own_vet = owner_of(user), vet_of(user)
 	return (bool(owner) and pet_owner == owner) or (bool(own_vet) and vet == own_vet)
+
+
+# ---------- Vet Review (the owner who wrote it, the vet it is about) ----------
+def vet_review_query(user=None):
+	user = user or frappe.session.user
+	if is_staff(user):
+		return ""
+	conditions = []
+	owner, vet = owner_of(user), vet_of(user)
+	if owner:
+		conditions.append(f"`tabVet Review`.`pet_owner` = {frappe.db.escape(owner)}")
+	if vet:
+		conditions.append(f"`tabVet Review`.`vet` = {frappe.db.escape(vet)}")
+	return "(" + " or ".join(conditions) + ")" if conditions else DENY_ALL
+
+
+def vet_review_has_permission(doc, ptype=None, user=None, debug=False):
+	user = user or frappe.session.user
+	if is_staff(user):
+		return True
+	owner, vet = owner_of(user), vet_of(user)
+	return (bool(owner) and doc.pet_owner == owner) or (bool(vet) and doc.vet == vet)
+
+
+# ---------- Vet Strike (staff, and the vet it is about) ----------
+def vet_strike_query(user=None):
+	return _own_vet_query("Vet Strike", user)
+
+
+def vet_strike_has_permission(doc, ptype=None, user=None, debug=False):
+	return _own_vet_has_permission(doc, user)

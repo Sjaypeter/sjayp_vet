@@ -29,6 +29,17 @@ website_route_rules = [
 	{"from_route": "/vet/<path:app_path>", "to_route": "vet"},
 ]
 
+doc_events = {
+	"Vet Review": {
+		"validate": "sjayp_vet.reviews.validate_review",
+		"on_update": "sjayp_vet.reviews.on_review_change",
+		"on_trash": "sjayp_vet.reviews.on_review_trash",
+	},
+	"Vet Strike": {
+		"after_insert": "sjayp_vet.strikes.after_strike",
+	},
+}
+
 permission_query_conditions = {
 	"Pet Owner": "sjayp_vet.permissions.pet_owner_query",
 	"Pet": "sjayp_vet.permissions.pet_query",
@@ -40,6 +51,8 @@ permission_query_conditions = {
 	"Vet Prescription": "sjayp_vet.permissions.vet_prescription_query",
 	"Referral": "sjayp_vet.permissions.referral_query",
 	"Consultation Message": "sjayp_vet.permissions.consultation_message_query",
+	"Vet Review": "sjayp_vet.permissions.vet_review_query",
+	"Vet Strike": "sjayp_vet.permissions.vet_strike_query",
 }
 
 has_permission = {
@@ -53,10 +66,18 @@ has_permission = {
 	"Vet Prescription": "sjayp_vet.permissions.vet_prescription_has_permission",
 	"Referral": "sjayp_vet.permissions.referral_has_permission",
 	"Consultation Message": "sjayp_vet.permissions.consultation_message_has_permission",
+	"Vet Review": "sjayp_vet.permissions.vet_review_has_permission",
+	"Vet Strike": "sjayp_vet.permissions.vet_strike_has_permission",
 }
 
 scheduler_events = {
-	"cron": {"*/5 * * * *": ["sjayp_vet.tasks.every_five_minutes"]},
+	"cron": {
+		"*/5 * * * *": [
+			"sjayp_vet.tasks.every_five_minutes",
+			"sjayp_vet.tasks.send_notifications",
+			"sjayp_vet.tasks.watch_attendance",
+		],
+	},
 	"hourly": ["sjayp_vet.tasks.hourly"],
 	"daily": ["sjayp_vet.tasks.daily"],
 }

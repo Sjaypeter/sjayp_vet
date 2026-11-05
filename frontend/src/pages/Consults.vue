@@ -2,16 +2,19 @@
 import { onMounted, ref } from "vue";
 import { Badge, Button, ErrorMessage } from "frappe-ui";
 import ChatPanel from "../components/ChatPanel.vue";
+import ReviewForm from "../components/ReviewForm.vue";
 import SlotPicker from "../components/SlotPicker.vue";
 import { call, downloadUrl, errorText } from "../api";
 import { dateTime, naira, STATUS_THEME } from "../format";
 
 const CHAT_STATUSES = ["Confirmed", "In Progress", "Awaiting Notes", "Completed", "Closed"];
+const FINISHED = ["Completed", "Closed"];
 
 const consults = ref<any[]>([]);
 const documents = ref<Record<string, any>>({});
 const rescheduling = ref("");
 const chatting = ref("");
+const reviewing = ref("");
 const busy = ref("");
 const error = ref("");
 
@@ -74,8 +77,13 @@ async function showDocuments(c: any) {
 	}
 }
 
-function toggleChat(c: any) {
-	chatting.value = chatting.value === c.name ? "" : c.name;
+function toggle(panel: typeof chatting, name: string) {
+	panel.value = panel.value === name ? "" : name;
+}
+
+function reviewed(c: any) {
+	c.reviewed = true;
+	reviewing.value = "";
 }
 
 onMounted(() => load().catch((e) => (error.value = errorText(e))));
@@ -109,6 +117,11 @@ onMounted(() => load().catch((e) => (error.value = errorText(e))));
 				/>
 			</div>
 
+			<p v-if="c.status === 'No-Show Review'" class="text-sm text-gray-600">
+				The call didn't start, so we're checking the call records. We'll email you the
+				outcome.
+			</p>
+
 			<div class="flex flex-wrap gap-2">
 				<Button
 					v-if="c.status === 'Pending Payment'"
@@ -125,16 +138,14 @@ onMounted(() => load().catch((e) => (error.value = errorText(e))));
 				>
 					Join video call
 				</Button>
-				<Button v-if="CHAT_STATUSES.includes(c.status)" @click="toggleChat(c)">
+				<Button v-if="CHAT_STATUSES.includes(c.status)" @click="toggle(chatting, c.name)">
 					Messages<span
 						v-if="c.unread"
 						class="ml-1 rounded-full bg-red-600 px-1.5 text-xs text-white"
 						>{{ c.unread }}</span
 					>
 				</Button>
-				<Button
-					v-if="c.status === 'Confirmed'"
-					@click="rescheduling = rescheduling === c.name ? '' : c.name"
+				<Button v-if="c.status === 'Confirmed'" @click="toggle(rescheduling, c.name)"
 					>Reschedule</Button
 				>
 				<Button
@@ -143,14 +154,24 @@ onMounted(() => load().catch((e) => (error.value = errorText(e))));
 					@click="cancel(c)"
 					>Cancel</Button
 				>
-				<Button v-if="['Completed', 'Closed'].includes(c.status)" @click="showDocuments(c)"
+				<Button v-if="FINISHED.includes(c.status)" @click="showDocuments(c)"
 					>Summary and documents</Button
+				>
+				<Button
+					v-if="FINISHED.includes(c.status) && !c.reviewed"
+					@click="toggle(reviewing, c.name)"
+					>Rate this consult</Button
 				>
 			</div>
 
-			<div v-if="chatting === c.name">
-				<ChatPanel :consult="c.name" @read="c.unread = 0" />
-			</div>
+			<ChatPanel v-if="chatting === c.name" :consult="c.name" @read="c.unread = 0" />
+
+			<ReviewForm
+				v-if="reviewing === c.name"
+				:consult="c.name"
+				:vet-name="c.vet_name"
+				@done="reviewed(c)"
+			/>
 
 			<div v-if="rescheduling === c.name" class="rounded border border-dashed p-3">
 				<SlotPicker

@@ -9,7 +9,8 @@
   "enabled",
   "api_key",
   "sender_id",
-  "base_url"
+  "base_url",
+  "channel"
  ],
  "fields": [
   {
@@ -34,13 +35,20 @@
    "fieldname": "base_url",
    "fieldtype": "Data",
    "label": "Base URL"
+  },
+  {
+   "default": "generic",
+   "fieldname": "channel",
+   "fieldtype": "Select",
+   "label": "Channel",
+   "options": "generic\ndnd"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-11-05 16:24:10.795145",
+ "modified": "2026-11-05 19:51:37.865310",
  "modified_by": "Administrator",
  "module": "Telemedicine",
  "name": "Termii Settings",

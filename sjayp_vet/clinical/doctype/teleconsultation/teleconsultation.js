@@ -1,5 +1,12 @@
 const CHAT_STATUSES = ["Confirmed", "In Progress", "Awaiting Notes", "Completed", "Closed"];
 const MESSAGE_EVENT = "sjayp_vet_message";
+const NO_SHOW_HELP = {
+	"Owner No-Show": __("No refund. The vet is paid."),
+	"Vet No-Show": __("Full refund to the owner. The vet is not paid and gets a strike."),
+	"Consult Happened": __(
+		"Back to Awaiting Notes so the vet can write the notes and complete it."
+	),
+};
 
 frappe.ui.form.on("Teleconsultation", {
 	refresh(frm) {
@@ -10,6 +17,15 @@ frappe.ui.form.on("Teleconsultation", {
 
 		if ((isVet || isStaff) && CHAT_STATUSES.includes(status)) {
 			frm.add_custom_button(__("Messages"), () => open_chat(frm));
+		}
+		if (isStaff && status === "No-Show Review") {
+			frm.dashboard.set_headline(
+				__("The call didn't start on time. Check the join log and decide the outcome."),
+				"orange"
+			);
+			frm.add_custom_button(__("Decide No-Show"), () => decide_no_show(frm)).addClass(
+				"btn-primary"
+			);
 		}
 		if (isVet) add_vet_actions(frm, status);
 	},
@@ -37,7 +53,15 @@ function add_vet_actions(frm, status) {
 			__("Cancel (vet)"),
 			() =>
 				frappe.prompt(
-					{ fieldname: "reason", fieldtype: "Small Text", label: __("Reason"), reqd: 1 },
+					{
+						fieldname: "reason",
+						fieldtype: "Small Text",
+						label: __("Reason"),
+						reqd: 1,
+						description: __(
+							"The owner is refunded in full and a strike is added to your account."
+						),
+					},
 					({ reason }) =>
 						frappe
 							.call({
@@ -77,6 +101,61 @@ function add_vet_actions(frm, status) {
 			records
 		);
 	}
+}
+
+function decide_no_show(frm) {
+	const { owner_joined_at, vet_joined_at, scheduled_start } = frm.doc;
+	const joined = (value) => (value ? frappe.datetime.str_to_user(value) : __("Did not join"));
+	let suggested = "";
+	if (owner_joined_at && vet_joined_at) suggested = "Consult Happened";
+	else if (vet_joined_at) suggested = "Owner No-Show";
+	else if (owner_joined_at) suggested = "Vet No-Show";
+
+	const dialog = new frappe.ui.Dialog({
+		title: __("No-show decision"),
+		fields: [
+			{
+				fieldtype: "HTML",
+				fieldname: "log",
+				options: `<table class="table table-bordered small">
+					<tr><th>${__("Scheduled")}</th><td>${frappe.datetime.str_to_user(scheduled_start)}</td></tr>
+					<tr><th>${__("Owner joined")}</th><td>${joined(owner_joined_at)}</td></tr>
+					<tr><th>${__("Vet joined")}</th><td>${joined(vet_joined_at)}</td></tr>
+				</table>`,
+			},
+			{
+				fieldtype: "Select",
+				fieldname: "decision",
+				label: __("Decision"),
+				reqd: 1,
+				options: ["", ...Object.keys(NO_SHOW_HELP)],
+				default: suggested,
+				description: NO_SHOW_HELP[suggested] || "",
+				onchange() {
+					dialog.set_df_property(
+						"decision",
+						"description",
+						NO_SHOW_HELP[this.get_value()] || ""
+					);
+				},
+			},
+			{ fieldtype: "Small Text", fieldname: "note", label: __("Note (kept on the record)") },
+		],
+		primary_action_label: __("Apply"),
+		primary_action({ decision, note }) {
+			frappe
+				.call({
+					method: "sjayp_vet.api.no_show.decide",
+					args: { consult: frm.doc.name, decision, note },
+					freeze: true,
+				})
+				.then(() => {
+					dialog.hide();
+					frm.reload_doc();
+				});
+		},
+	});
+	dialog.show();
 }
 
 function open_chat(frm) {

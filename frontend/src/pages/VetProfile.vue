@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { Button, ErrorMessage, FormControl } from "frappe-ui";
 import SlotPicker from "../components/SlotPicker.vue";
+import VetReviews from "../components/VetReviews.vue";
 import { call, errorText } from "../api";
 import { dateTime, naira } from "../format";
 import { loadReference, reference } from "../reference";
@@ -107,6 +108,7 @@ async function book() {
 				<span class="text-gray-500">Special interests:</span>
 				{{ vet.specialties.join(", ") }}
 			</p>
+			<VetReviews :vet="vet.name" class="pt-3" />
 		</section>
 
 		<section class="space-y-4 rounded-lg border bg-white p-4 md:col-span-3">
