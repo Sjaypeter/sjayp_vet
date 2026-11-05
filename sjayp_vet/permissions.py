@@ -1,13 +1,14 @@
 """Row-level access.
 
-Query conditions filter list views and get_list. has_permission hooks can only
-deny access, so they return an explicit False whenever the record isn't the user's.
+Query conditions filter list views and get_list. has_permission hooks can only deny
+access, so they return an explicit False whenever the record isn't the user's.
 """
 
 import frappe
 
 STAFF_ROLES = {"System Manager", "Platform Admin", "Vet Verifier"}
 DENY_ALL = "1=0"
+VET_VISIBLE = "`status` not in ('Pending Payment', 'Expired')"
 
 
 def is_staff(user=None):
@@ -23,17 +24,37 @@ def vet_of(user=None):
 	return frappe.db.get_value("Veterinarian", {"user": user or frappe.session.user}, "name")
 
 
+def _vet_has_consult_with(vet, **filters):
+	return bool(
+		vet
+		and frappe.db.exists(
+			"Teleconsultation", {"vet": vet, "status": ["not in", ["Pending Payment", "Expired"]], **filters}
+		)
+	)
+
+
+def _vet_subquery(column, vet):
+	return (
+		f"(select `{column}` from `tabTeleconsultation` "
+		f"where `vet` = {frappe.db.escape(vet)} and {VET_VISIBLE})"
+	)
+
+
 # ---------- Pet Owner ----------
 def pet_owner_query(user=None):
 	user = user or frappe.session.user
 	if is_staff(user):
 		return ""
-	return f"`tabPet Owner`.`user` = {frappe.db.escape(user)}"
+	conditions = [f"`tabPet Owner`.`user` = {frappe.db.escape(user)}"]
+	vet = vet_of(user)
+	if vet:
+		conditions.append(f"`tabPet Owner`.`name` in {_vet_subquery('pet_owner', vet)}")
+	return "(" + " or ".join(conditions) + ")"
 
 
 def pet_owner_has_permission(doc, ptype=None, user=None, debug=False):
 	user = user or frappe.session.user
-	return is_staff(user) or doc.user == user
+	return is_staff(user) or doc.user == user or _vet_has_consult_with(vet_of(user), pet_owner=doc.name)
 
 
 # ---------- Pet ----------
@@ -41,9 +62,13 @@ def pet_query(user=None):
 	user = user or frappe.session.user
 	if is_staff(user):
 		return ""
-	owner = owner_of(user)
-	# Phase 4 adds: vets also see pets they have a consult with.
-	return f"`tabPet`.`pet_owner` = {frappe.db.escape(owner)}" if owner else DENY_ALL
+	conditions = []
+	owner, vet = owner_of(user), vet_of(user)
+	if owner:
+		conditions.append(f"`tabPet`.`pet_owner` = {frappe.db.escape(owner)}")
+	if vet:
+		conditions.append(f"`tabPet`.`name` in {_vet_subquery('pet', vet)}")
+	return "(" + " or ".join(conditions) + ")" if conditions else DENY_ALL
 
 
 def pet_has_permission(doc, ptype=None, user=None, debug=False):
@@ -51,7 +76,7 @@ def pet_has_permission(doc, ptype=None, user=None, debug=False):
 	if is_staff(user):
 		return True
 	owner = owner_of(user)
-	return bool(owner) and doc.pet_owner == owner
+	return (bool(owner) and doc.pet_owner == owner) or _vet_has_consult_with(vet_of(user), pet=doc.name)
 
 
 # ---------- Veterinarian ----------
@@ -82,3 +107,25 @@ def vet_time_off_has_permission(doc, ptype=None, user=None, debug=False):
 		return True
 	vet = vet_of(user)
 	return bool(vet) and doc.vet == vet
+
+
+# ---------- Teleconsultation ----------
+def teleconsultation_query(user=None):
+	user = user or frappe.session.user
+	if is_staff(user):
+		return ""
+	conditions = []
+	owner, vet = owner_of(user), vet_of(user)
+	if owner:
+		conditions.append(f"`tabTeleconsultation`.`pet_owner` = {frappe.db.escape(owner)}")
+	if vet:
+		conditions.append(f"`tabTeleconsultation`.`vet` = {frappe.db.escape(vet)}")
+	return "(" + " or ".join(conditions) + ")" if conditions else DENY_ALL
+
+
+def teleconsultation_has_permission(doc, ptype=None, user=None, debug=False):
+	user = user or frappe.session.user
+	if is_staff(user):
+		return True
+	owner, vet = owner_of(user), vet_of(user)
+	return (bool(owner) and doc.pet_owner == owner) or (bool(vet) and doc.vet == vet)

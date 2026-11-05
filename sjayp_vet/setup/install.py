@@ -15,6 +15,8 @@ SETTINGS_DEFAULTS = {
 	"payout_delay_hours": 72,
 	"strike_limit": 3,
 	"strike_window_days": 90,
+	"booking_lead_minutes": 60,
+	"booking_horizon_days": 30,
 }
 
 # species: (is_livestock, breeds)
