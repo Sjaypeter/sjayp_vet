@@ -11,6 +11,7 @@
   "profile_section",
   "user",
   "full_name",
+  "phone",
   "photo",
   "profile_column",
   "years_of_experience",
@@ -38,7 +39,14 @@
   "status_column",
   "google_status",
   "rating_avg",
-  "rating_count"
+  "rating_count",
+  "review_section",
+  "review_notes",
+  "review_column",
+  "submitted_on",
+  "approved_on",
+  "approved_by",
+  "terms_accepted_at"
  ],
  "fields": [
   {
@@ -222,13 +230,60 @@
    "fieldtype": "Int",
    "label": "Rating Count",
    "permlevel": 2
+  },
+  {
+   "fieldname": "phone",
+   "fieldtype": "Data",
+   "label": "Phone",
+   "options": "Phone",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "review_section",
+   "fieldtype": "Section Break",
+   "label": "Review"
+  },
+  {
+   "fieldname": "review_notes",
+   "fieldtype": "Small Text",
+   "label": "Review Notes",
+   "permlevel": 2
+  },
+  {
+   "fieldname": "review_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "submitted_on",
+   "fieldtype": "Datetime",
+   "label": "Submitted On",
+   "permlevel": 2
+  },
+  {
+   "fieldname": "approved_on",
+   "fieldtype": "Datetime",
+   "label": "Approved On",
+   "permlevel": 2
+  },
+  {
+   "fieldname": "approved_by",
+   "fieldtype": "Link",
+   "label": "Approved By",
+   "options": "User",
+   "permlevel": 2
+  },
+  {
+   "fieldname": "terms_accepted_at",
+   "fieldtype": "Datetime",
+   "label": "Terms Accepted At",
+   "permlevel": 2
   }
  ],
  "grid_page_length": 50,
  "image_field": "photo",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-11-05 16:46:39.127966",
+ "modified": "2026-11-05 17:11:16.726244",
  "modified_by": "Administrator",
  "module": "Telemedicine",
  "name": "Veterinarian",

@@ -44,3 +44,24 @@ def create_doctypes(specs):
 			continue
 		frappe.get_doc({"doctype": "DocType", "custom": 0, **spec}).insert()
 		print(f"created doctype {spec['name']}")
+
+
+def add_fields(doctype, fields, insert_after):
+	"""Insert fields into an existing app DocType after `insert_after` (skips ones that exist)."""
+	if not frappe.conf.developer_mode:
+		frappe.throw(_("Turn on developer_mode for this site first."))
+	doc = frappe.get_doc("DocType", doctype)
+	existing = {f.fieldname for f in doc.fields}
+	new = [f for f in fields if f["fieldname"] not in existing]
+	if not new:
+		print(f"skip fields on {doctype} (exist)")
+		return
+	position = next(i for i, f in enumerate(doc.fields) if f.fieldname == insert_after) + 1
+	rows = [doc.append("fields", f) for f in new]
+	for row in rows:
+		doc.fields.remove(row)
+	doc.fields[position:position] = rows
+	for idx, row in enumerate(doc.fields, start=1):
+		row.idx = idx
+	doc.save()
+	print(f"added {[f['fieldname'] for f in new]} to {doctype}")

@@ -297,3 +297,7 @@ has_permission = {
 	"Veterinarian": "sjayp_vet.permissions.veterinarian_has_permission",
 	"Vet Time Off": "sjayp_vet.permissions.vet_time_off_has_permission",
 }
+
+scheduler_events = {
+	"daily": ["sjayp_vet.tasks.daily"],
+}
