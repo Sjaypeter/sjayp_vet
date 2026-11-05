@@ -2,15 +2,17 @@ import frappe
 from frappe import _
 from frappe.utils import today
 
-from sjayp_vet import booking
+from sjayp_vet import booking, payments
 
 
 def every_five_minutes():
 	booking.expire_holds()
+	payments.submit_pending_refunds()
 
 
 def daily():
 	pause_vets_with_expired_licences()
+	payments.reconcile_recent()
 
 
 def pause_vets_with_expired_licences():
