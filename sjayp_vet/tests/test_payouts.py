@@ -5,6 +5,7 @@ from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, add_to_date, flt, now_datetime, today
 
 from sjayp_vet import payouts
+from sjayp_vet.api.payouts import approve as api_approve
 from sjayp_vet.billing.report.platform_revenue.platform_revenue import execute as platform_revenue
 from sjayp_vet.billing.report.vet_earnings.vet_earnings import execute as vet_earnings
 from sjayp_vet.billing.report.vet_reliability.vet_reliability import execute as vet_reliability
@@ -68,11 +69,13 @@ class TestPayouts(IntegrationTestCase):
 	def payout_status(self, consult):
 		return frappe.db.get_value(TC, consult, "payout_status")
 
-	def make_payout(self, count=1):
+	def make_payout(self, count=1, approved=True):
 		consults = [completed(vet=self.vet, time=t) for t in ("09:00:00", "10:00:00")[:count]]
 		payouts.mark_due()
 		name = payouts.create_payout(self.vet.name)
 		self.assertTrue(name)
+		if approved:
+			payouts.approve(name)
 		return name, consults
 
 	def test_due_only_after_dispute_window(self):
@@ -88,12 +91,37 @@ class TestPayouts(IntegrationTestCase):
 		self.assertEqual(self.payout_status(c.name), "Not Due")
 
 	def test_one_payout_per_vet_and_no_double_counting(self):
-		name, consults = self.make_payout(count=2)
+		name, consults = self.make_payout(count=2, approved=False)
 		payout = frappe.get_doc("Vet Payout", name)
 		expected = sum(flt(frappe.db.get_value(TC, c.name, "vet_share")) for c in consults)
-		self.assertEqual((payout.consult_count, flt(payout.total)), (2, expected))
+		self.assertEqual((payout.status, payout.consult_count, flt(payout.total)), ("Draft", 2, expected))
 		self.assertEqual({self.payout_status(c.name) for c in consults}, {"Processing"})
 		self.assertIsNone(payouts.create_payout(self.vet.name))
+
+	def test_nothing_is_sent_without_approval(self):
+		name, _consults = self.make_payout(approved=False)
+		fake = self.paystack(create="success")
+		self.assertEqual(payouts.submit_transfer(name), "Draft")
+		self.assertEqual(payouts.refresh(name), "Draft")
+		self.assertNotIn(name, payouts.check_open())
+		self.assertEqual(fake.posts, [])
+
+	def test_approval_rechecks_the_vets_bank_details(self):
+		name, _consults = self.make_payout(approved=False)
+		frappe.db.set_value("Veterinarian", self.vet.name, "bank_details_changed", 1)
+		with self.assertRaises(frappe.ValidationError):
+			payouts.approve(name)
+
+	def test_only_staff_can_approve(self):
+		name, _consults = self.make_payout(approved=False)
+		frappe.set_user(self.vet.user)
+		with self.assertRaises(frappe.PermissionError):
+			api_approve(name)
+
+	def test_discard_returns_consults_to_due(self):
+		name, consults = self.make_payout(approved=False)
+		self.assertEqual(payouts.discard(name, "Bank account under review"), "Cancelled")
+		self.assertEqual(self.payout_status(consults[0].name), "Due")
 
 	def test_immediate_success_marks_everything_paid(self):
 		name, consults = self.make_payout()
@@ -127,6 +155,7 @@ class TestPayouts(IntegrationTestCase):
 		completed(vet=other)
 		payouts.mark_due()
 		second = payouts.create_payout(other.name)
+		payouts.approve(second)
 		self.paystack(reject=True, verify=None)
 		self.assertEqual(payouts.submit_transfer(second), "Failed")
 
@@ -138,7 +167,7 @@ class TestPayouts(IntegrationTestCase):
 		self.assertEqual(self.payout_status(c.name), "Due")
 
 	def test_vets_see_only_their_own_payouts(self):
-		mine, _consults = self.make_payout()
+		mine, _consults = self.make_payout(approved=False)
 		other = make_bookable_vet()
 		completed(vet=other)
 		payouts.mark_due()

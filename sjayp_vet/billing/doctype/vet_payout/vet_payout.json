@@ -25,7 +25,11 @@
   "paid_on",
   "failure_reason",
   "items_section",
-  "items"
+  "items",
+  "approval_section",
+  "approved_by",
+  "approval_column",
+  "approved_on"
  ],
  "fields": [
   {
@@ -52,7 +56,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Status",
-   "options": "Draft\nQueued\nPaid\nFailed",
+   "options": "Draft\nApproved\nQueued\nPaid\nFailed\nCancelled",
    "read_only": 1
   },
   {
@@ -139,12 +143,33 @@
    "label": "Items",
    "options": "Vet Payout Item",
    "read_only": 1
+  },
+  {
+   "fieldname": "approval_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "approved_by",
+   "fieldtype": "Link",
+   "label": "Approved By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "approval_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "approved_on",
+   "fieldtype": "Datetime",
+   "label": "Approved On",
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-11-05 20:26:03.703328",
+ "modified": "2026-11-05 20:42:16.951300",
  "modified_by": "Administrator",
  "module": "Billing",
  "name": "Vet Payout",

@@ -13,6 +13,24 @@ def run_now():
 
 
 @frappe.whitelist(methods=["POST"])
+def approve(payout: str):
+	frappe.only_for(STAFF_ROLES)
+	return payouts.approve(payout)
+
+
+@frappe.whitelist(methods=["POST"])
+def approve_all():
+	frappe.only_for(STAFF_ROLES)
+	return payouts.approve_all()
+
+
+@frappe.whitelist(methods=["POST"])
+def discard(payout: str, reason: str):
+	frappe.only_for(STAFF_ROLES)
+	return payouts.discard(payout, reason)
+
+
+@frappe.whitelist(methods=["POST"])
 def refresh(payout: str):
 	frappe.only_for(STAFF_ROLES)
 	return payouts.refresh(payout)

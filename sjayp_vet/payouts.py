@@ -1,8 +1,10 @@
-"""Weekly vet payouts (A5): Due consults are summed per vet and sent as one Paystack Transfer.
+"""Weekly vet payouts (A5).
 
-A transfer is identified by its reference, so before treating a failed or timed-out request
-as "not sent" we always ask Paystack about that reference. Consults go Due -> Processing ->
-Paid, or back to Due if the transfer fails.
+Each week, Due consults are summed per vet into a Draft Vet Payout. Nothing is sent until a
+Verifier approves it; approval sends one Paystack Transfer per payout. A transfer is identified
+by its reference, so before treating a failed or timed-out request as "not sent" we always ask
+Paystack about that reference. Consults go Due -> Processing -> Paid, or back to Due when a
+payout fails or is discarded.
 """
 
 from datetime import timedelta
@@ -11,18 +13,30 @@ from urllib.parse import quote
 import frappe
 import requests
 from frappe import _
-from frappe.utils import add_to_date, cint, flt, fmt_money, get_url_to_form, getdate, now_datetime, today
+from frappe.utils import (
+	add_to_date,
+	cint,
+	flt,
+	fmt_money,
+	get_url_to_form,
+	get_url_to_list,
+	getdate,
+	now_datetime,
+	today,
+)
 
 from sjayp_vet import booking, notifications
 from sjayp_vet.integrations import paystack
 
 TC = "Teleconsultation"
+PAYOUT = "Vet Payout"
 DEFAULT_DELAY_HOURS = 72
 DEFAULT_WEEKDAY = "Monday"
-OPEN = ("Draft", "Queued")
+IN_FLIGHT = ("Approved", "Queued")
 FINAL_FAILURES = ("failed", "reversed", "abandoned", "blocked", "rejected")
 NO_REFUND = ("", "Not Applicable")
-DRAFT_GRACE_MINUTES = 30
+RETRY_AFTER_MINUTES = 30
+MAX_REASON = 500
 
 
 def settings():
@@ -64,7 +78,11 @@ def _set_consults(names, status, only_from):
 	).run()
 
 
-# ---------- weekly run ----------
+def _items(doc):
+	return [i.consult for i in doc.items]
+
+
+# ---------- weekly drafts ----------
 def run_weekly():
 	if getdate(today()).strftime("%A") != settings().weekday:
 		return []
@@ -91,10 +109,14 @@ def payable_vet(vet):
 def create_payouts():
 	mark_due()
 	vets = frappe.get_all(TC, filters={"payout_status": "Due"}, pluck="vet", distinct=True)
-	return [name for name in (create_payout(vet) for vet in vets) if name]
+	created = [name for name in (create_payout(vet) for vet in vets) if name]
+	if created:
+		_notify_drafts(created)
+	return created
 
 
 def create_payout(vet):
+	"""A Draft payout for the vet's Due consults. Nothing is sent until it is approved."""
 	frappe.db.get_value("Veterinarian", vet, "name", for_update=True)
 	info = payable_vet(vet)
 	if not info:
@@ -111,7 +133,7 @@ def create_payout(vet):
 
 	payout = frappe.get_doc(
 		{
-			"doctype": "Vet Payout",
+			"doctype": PAYOUT,
 			"vet": vet,
 			"vet_name": info.full_name,
 			"status": "Draft",
@@ -127,10 +149,54 @@ def create_payout(vet):
 		}
 	).insert(ignore_permissions=True)
 	_set_consults([r.name for r in rows], "Processing", only_from="Due")
-	frappe.enqueue(
-		"sjayp_vet.payouts.submit_transfer", payout=payout.name, queue="short", enqueue_after_commit=True
-	)
 	return payout.name
+
+
+# ---------- approval ----------
+def approve(payout):
+	doc = frappe.get_doc(PAYOUT, payout, for_update=True)
+	if doc.status != "Draft":
+		frappe.throw(_("Only a Draft payout can be approved."))
+	info = payable_vet(doc.vet)
+	if not info or info.paystack_recipient_code != doc.recipient_code:
+		frappe.throw(
+			_(
+				"This vet can't be paid right now: the account isn't approved or the bank details changed. "
+				"Discard this payout; its consultations will return to Due."
+			)
+		)
+	doc.update({"status": "Approved", "approved_by": frappe.session.user, "approved_on": now_datetime()})
+	doc.save(ignore_permissions=True)
+	frappe.enqueue(
+		"sjayp_vet.payouts.submit_transfer", payout=doc.name, queue="short", enqueue_after_commit=True
+	)
+	return doc.status
+
+
+def approve_all():
+	results = {}
+	for name in frappe.get_all(PAYOUT, filters={"status": "Draft"}, pluck="name"):
+		try:
+			results[name] = approve(name)
+		except frappe.ValidationError as e:
+			results[name] = str(e)
+	return results
+
+
+def discard(payout, reason):
+	reason = (reason or "").strip()
+	if not reason:
+		frappe.throw(_("Give a reason for discarding this payout."))
+	if len(reason) > MAX_REASON:
+		frappe.throw(_("Reasons can be up to {0} characters.").format(MAX_REASON))
+	doc = frappe.get_doc(PAYOUT, payout, for_update=True)
+	if doc.status != "Draft":
+		frappe.throw(_("Only a Draft payout can be discarded."))
+	doc.update({"status": "Cancelled", "failure_reason": reason})
+	doc.save(ignore_permissions=True)
+	_set_consults(_items(doc), "Due", only_from="Processing")
+	doc.add_comment("Info", _("Discarded by {0}: {1}").format(frappe.session.user, reason))
+	return doc.status
 
 
 # ---------- Paystack ----------
@@ -146,8 +212,8 @@ def _lookup(reference):
 
 
 def submit_transfer(payout):
-	doc = frappe.get_doc("Vet Payout", payout, for_update=True)
-	if doc.status != "Draft":
+	doc = frappe.get_doc(PAYOUT, payout, for_update=True)
+	if doc.status != "Approved":
 		return doc.status
 	try:
 		data = paystack.request(
@@ -174,8 +240,8 @@ def submit_transfer(payout):
 
 
 def refresh(payout):
-	doc = frappe.get_doc("Vet Payout", payout, for_update=True)
-	if doc.status not in OPEN:
+	doc = frappe.get_doc(PAYOUT, payout, for_update=True)
+	if doc.status not in IN_FLIGHT:
 		return doc.status
 	try:
 		data = _lookup(doc.transfer_reference)
@@ -183,24 +249,21 @@ def refresh(payout):
 		return doc.status
 	if data:
 		return _apply(doc, data)
-	if doc.status == "Draft":
-		return submit_transfer(doc.name)  # it never reached Paystack, so send it now
+	if doc.status == "Approved":
+		return submit_transfer(doc.name)  # approved but never reached Paystack, so send it now
 	return doc.status
 
 
 def check_open():
-	cutoff = add_to_date(now_datetime(), minutes=-DRAFT_GRACE_MINUTES)
+	"""Hourly: settle Queued transfers and retry Approved ones that never reached Paystack."""
+	cutoff = add_to_date(now_datetime(), minutes=-RETRY_AFTER_MINUTES)
 	names = frappe.get_all(
-		"Vet Payout",
-		or_filters=[["status", "=", "Queued"], ["creation", "<", cutoff]],
-		filters={"status": ["in", list(OPEN)]},
+		PAYOUT,
+		filters={"status": ["in", list(IN_FLIGHT)]},
+		or_filters=[["status", "=", "Queued"], ["approved_on", "<", cutoff]],
 		pluck="name",
 	)
 	return {name: refresh(name) for name in names}
-
-
-def _items(doc):
-	return [i.consult for i in doc.items]
 
 
 def _apply(doc, data):
@@ -217,7 +280,7 @@ def _apply(doc, data):
 		doc.status = "Queued"
 		if status == "otp":
 			doc.failure_reason = _(
-				"Paystack is waiting for an OTP. Finalize it in the Paystack dashboard, or turn off OTP for transfers."
+				"Paystack is waiting for an OTP. Finalize this transfer in the Paystack dashboard."
 			)
 		doc.save(ignore_permissions=True)
 	return doc.status
@@ -238,9 +301,25 @@ def _fail(doc, reason):
 			_("Its consultations are Due again and will be included in the next run."),
 		],
 		cta_label=_("Open payout"),
-		cta_url=get_url_to_form("Vet Payout", doc.name),
+		cta_url=get_url_to_form(PAYOUT, doc.name),
 	)
 	return doc.status
+
+
+# ---------- emails ----------
+def _notify_drafts(names):
+	total = sum(flt(frappe.db.get_value(PAYOUT, name, "total")) for name in names)
+	notifications.send_email(
+		notifications.staff_emails(),
+		_("{0} vet payout(s) waiting for approval").format(len(names)),
+		heading=_("Payouts to approve"),
+		lines=[
+			_("This week's payouts total {0}.").format(fmt_money(total, currency="NGN")),
+			_("Review them, then approve to send the transfers. Nothing is sent before approval."),
+		],
+		cta_label=_("Review payouts"),
+		cta_url=get_url_to_list(PAYOUT) + "?status=Draft",
+	)
 
 
 def _notify_paid(doc):
@@ -255,5 +334,5 @@ def _notify_paid(doc):
 			_("Banks usually credit transfers within a few hours."),
 		],
 		cta_label=_("View payout"),
-		cta_url=get_url_to_form("Vet Payout", doc.name),
+		cta_url=get_url_to_form(PAYOUT, doc.name),
 	)
