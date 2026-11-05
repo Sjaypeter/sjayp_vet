@@ -1,0 +1,160 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "autoname": "field:consult",
+ "creation": "2026-11-05 18:16:28.149686",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "consult",
+  "vet",
+  "pet",
+  "soap_section",
+  "subjective",
+  "objective",
+  "assessment",
+  "plan",
+  "differentials",
+  "outcome_section",
+  "outcome",
+  "owner_summary"
+ ],
+ "fields": [
+  {
+   "fieldname": "consult",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Consult",
+   "options": "Teleconsultation",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "vet",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Vet",
+   "options": "Veterinarian",
+   "read_only": 1
+  },
+  {
+   "fieldname": "pet",
+   "fieldtype": "Link",
+   "label": "Pet",
+   "options": "Pet",
+   "read_only": 1
+  },
+  {
+   "fieldname": "soap_section",
+   "fieldtype": "Section Break",
+   "label": "SOAP"
+  },
+  {
+   "fieldname": "subjective",
+   "fieldtype": "Text",
+   "label": "Subjective (history, owner's account)"
+  },
+  {
+   "fieldname": "objective",
+   "fieldtype": "Text",
+   "label": "Objective (what you observed on video, photos, reported vitals)"
+  },
+  {
+   "fieldname": "assessment",
+   "fieldtype": "Text",
+   "label": "Assessment"
+  },
+  {
+   "fieldname": "plan",
+   "fieldtype": "Text",
+   "label": "Plan"
+  },
+  {
+   "fieldname": "differentials",
+   "fieldtype": "Table",
+   "label": "Differential Diagnoses",
+   "options": "Consult Differential"
+  },
+  {
+   "fieldname": "outcome_section",
+   "fieldtype": "Section Break",
+   "label": "Outcome"
+  },
+  {
+   "fieldname": "outcome",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Outcome",
+   "options": "\nResolved\nPrescription issued\nReferred\nNeeds physical exam"
+  },
+  {
+   "description": "Shown to the owner in their account.",
+   "fieldname": "owner_summary",
+   "fieldtype": "Text",
+   "label": "Summary for the Owner"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-11-05 18:16:28.149686",
+ "modified_by": "Administrator",
+ "module": "Clinical",
+ "name": "Consult Note",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Platform Admin",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Vet Verifier",
+   "share": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Veterinarian",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

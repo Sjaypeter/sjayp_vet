@@ -21,7 +21,7 @@ def make_pet(owner, species="Dog", breed="Boerboel (Dog)"):
 	).insert(ignore_permissions=True)
 
 
-def make_bookable_vet(start="09:00:00", end="12:00:00"):
+def make_bookable_vet(start="09:00:00", end="12:00:00", species=("Dog",)):
 	email = unique_email("vet")
 	frappe.get_doc(
 		{
@@ -43,7 +43,7 @@ def make_bookable_vet(start="09:00:00", end="12:00:00"):
 			"google_status": "Connected",
 			"licence_expiry": add_days(today(), 365),
 			"is_accepting_bookings": 1,
-			"species_treated": [{"species": "Dog"}],
+			"species_treated": [{"species": s} for s in species],
 			"fees": [
 				{"consultation_type": "General Consult", "fee": 10000},
 				{"consultation_type": "Follow-up", "fee": 5000},
@@ -67,3 +67,13 @@ def connect_google(vet):
 	from sjayp_vet.integrations import google
 
 	meet.save_connection(vet.name, "vet.calendar@gmail.com", "refresh-token", google.SCOPES)
+
+
+def consult_in_progress(vet, owner, pet=None, consultation_type="General Consult", time="09:00:00"):
+	from sjayp_vet import booking
+
+	doc = booking.create_hold(
+		owner.name, vet.name, consultation_type, at(booking_day(), time), pet=pet.name if pet else None
+	)
+	frappe.db.set_value("Teleconsultation", doc.name, {"status": "In Progress", "payment_status": "Paid"})
+	return doc.name

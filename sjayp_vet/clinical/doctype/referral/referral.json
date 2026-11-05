@@ -1,0 +1,266 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "autoname": "format:REF-{YYYY}-{#####}",
+ "creation": "2026-11-05 18:32:02.232456",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "consult",
+  "referral_type",
+  "urgency",
+  "facility_column",
+  "facility",
+  "other_facility",
+  "issued_on",
+  "clinical_section",
+  "reason",
+  "tests_requested",
+  "clinical_summary",
+  "details_section",
+  "vet",
+  "vet_name",
+  "vcn_registration_no",
+  "consult_date",
+  "details_column",
+  "pet_owner",
+  "owner_name",
+  "pet",
+  "pet_name",
+  "species",
+  "breed",
+  "weight_kg",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "consult",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Consult",
+   "options": "Teleconsultation",
+   "reqd": 1
+  },
+  {
+   "fieldname": "referral_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Referral Type",
+   "options": "Clinic\nLab\nImaging\nSpecialist",
+   "reqd": 1
+  },
+  {
+   "default": "Routine",
+   "fieldname": "urgency",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Urgency",
+   "options": "Routine\nWithin 48 hours\nUrgent - today"
+  },
+  {
+   "fieldname": "facility_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "facility",
+   "fieldtype": "Link",
+   "label": "Facility",
+   "options": "Partner Facility"
+  },
+  {
+   "fieldname": "other_facility",
+   "fieldtype": "Data",
+   "label": "Other Facility (if not listed)"
+  },
+  {
+   "fieldname": "issued_on",
+   "fieldtype": "Datetime",
+   "label": "Issued On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "clinical_section",
+   "fieldtype": "Section Break",
+   "label": "Clinical"
+  },
+  {
+   "fieldname": "reason",
+   "fieldtype": "Text",
+   "label": "Reason for Referral",
+   "reqd": 1
+  },
+  {
+   "fieldname": "tests_requested",
+   "fieldtype": "Small Text",
+   "label": "Tests Requested"
+  },
+  {
+   "fieldname": "clinical_summary",
+   "fieldtype": "Text",
+   "label": "Clinical Summary"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "details_section",
+   "fieldtype": "Section Break",
+   "label": "Details"
+  },
+  {
+   "fieldname": "vet",
+   "fieldtype": "Link",
+   "label": "Vet",
+   "options": "Veterinarian",
+   "read_only": 1
+  },
+  {
+   "fieldname": "vet_name",
+   "fieldtype": "Data",
+   "label": "Vet Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "vcn_registration_no",
+   "fieldtype": "Data",
+   "label": "VCN Registration No.",
+   "read_only": 1
+  },
+  {
+   "fieldname": "consult_date",
+   "fieldtype": "Datetime",
+   "label": "Consult Date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "details_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "pet_owner",
+   "fieldtype": "Link",
+   "label": "Pet Owner",
+   "options": "Pet Owner",
+   "read_only": 1
+  },
+  {
+   "fieldname": "owner_name",
+   "fieldtype": "Data",
+   "label": "Owner Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "pet",
+   "fieldtype": "Link",
+   "label": "Pet",
+   "options": "Pet",
+   "read_only": 1
+  },
+  {
+   "fieldname": "pet_name",
+   "fieldtype": "Data",
+   "label": "Pet Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "species",
+   "fieldtype": "Link",
+   "label": "Species",
+   "options": "Species",
+   "read_only": 1
+  },
+  {
+   "fieldname": "breed",
+   "fieldtype": "Link",
+   "label": "Breed",
+   "options": "Breed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "weight_kg",
+   "fieldtype": "Float",
+   "label": "Weight (kg)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Referral",
+   "read_only": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-11-05 18:32:02.232456",
+ "modified_by": "Administrator",
+ "module": "Clinical",
+ "name": "Referral",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Platform Admin",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Vet Verifier",
+   "share": 1
+  },
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Veterinarian",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

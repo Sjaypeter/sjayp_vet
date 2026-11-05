@@ -1,0 +1,48 @@
+<div class="sjv">
+	<style>
+		.sjv { font-family: Helvetica, Arial, sans-serif; font-size: 11px; color: #1f2933; }
+		.sjv h1 { font-size: 18px; margin: 0; color: #0f766e; }
+		.sjv h2 { font-size: 13px; margin: 14px 0 6px; }
+		.sjv table { width: 100%; border-collapse: collapse; }
+		.sjv .head td { vertical-align: top; }
+		.sjv .rule { border-bottom: 2px solid #0f766e; margin: 8px 0 12px; }
+		.sjv .grid td { padding: 3px 6px 3px 0; vertical-align: top; }
+		.sjv .muted { color: #6b7280; }
+		.sjv .urgent { color: #b91c1c; font-weight: bold; }
+		.sjv .foot { margin-top: 24px; font-size: 10px; color: #6b7280; }
+	</style>
+
+	<table class="head">
+		<tr>
+			<td><h1>Sjayp Vet</h1><div class="muted">Veterinary telemedicine</div></td>
+			<td style="text-align: right">
+				<strong>{{ doc.referral_type }} Referral</strong><br />
+				{{ doc.name }}<br />
+				<span class="muted">Issued {{ doc.get_formatted("issued_on") }}</span><br />
+				<span class="{{ 'urgent' if doc.urgency != 'Routine' else '' }}">{{ doc.urgency }}</span>
+			</td>
+		</tr>
+	</table>
+	<div class="rule"></div>
+
+	<table class="grid">
+		<tr>
+			<td><strong>Referred to</strong><br />{{ (doc.facility_name_display or doc.other_facility or doc.facility) | e }}</td>
+			<td><strong>Referring vet</strong><br />{{ doc.vet_name | e }}<br /><span class="muted">VCN {{ doc.vcn_registration_no | e }}</span></td>
+		</tr>
+		<tr>
+			<td><strong>Patient</strong><br />{{ (doc.pet_name or "-") | e }}<br /><span class="muted">{{ doc.species or "" }}{% if doc.breed %}, {{ doc.breed }}{% endif %}{% if doc.weight_kg %}, {{ doc.weight_kg }} kg{% endif %}</span></td>
+			<td><strong>Owner</strong><br />{{ doc.owner_name | e }}<br /><span class="muted">Consult {{ doc.consult }}</span></td>
+		</tr>
+	</table>
+
+	<h2>Reason for referral</h2>
+	<div>{{ doc.reason | e }}</div>
+	{% if doc.tests_requested %}<h2>Tests requested</h2><div>{{ doc.tests_requested | e }}</div>{% endif %}
+	{% if doc.clinical_summary %}<h2>Clinical summary</h2><div>{{ doc.clinical_summary | e }}</div>{% endif %}
+
+	<div class="foot">
+		Issued electronically after a Sjayp Vet telemedicine consultation. Please bring this referral and
+		any medication the animal is currently taking.
+	</div>
+</div>

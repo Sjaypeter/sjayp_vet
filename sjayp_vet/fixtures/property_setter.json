@@ -1,0 +1,34 @@
+[
+ {
+  "default_value": null,
+  "doc_type": "Vet Prescription",
+  "docstatus": 0,
+  "doctype": "Property Setter",
+  "doctype_or_field": "DocType",
+  "field_name": null,
+  "is_system_generated": 1,
+  "modified": "2026-11-05 18:32:02.459525",
+  "module": null,
+  "name": "Vet Prescription-main-default_print_format",
+  "property": "default_print_format",
+  "property_type": "Data",
+  "row_name": null,
+  "value": "Sjayp Vet Prescription"
+ },
+ {
+  "default_value": null,
+  "doc_type": "Referral",
+  "docstatus": 0,
+  "doctype": "Property Setter",
+  "doctype_or_field": "DocType",
+  "field_name": null,
+  "is_system_generated": 1,
+  "modified": "2026-11-05 18:32:02.475589",
+  "module": null,
+  "name": "Referral-main-default_print_format",
+  "property": "default_print_format",
+  "property_type": "Data",
+  "row_name": null,
+  "value": "Sjayp Vet Referral"
+ }
+]

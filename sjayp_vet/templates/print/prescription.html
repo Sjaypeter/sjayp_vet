@@ -1,0 +1,66 @@
+<div class="sjv">
+	<style>
+		.sjv { font-family: Helvetica, Arial, sans-serif; font-size: 11px; color: #1f2933; }
+		.sjv h1 { font-size: 18px; margin: 0; color: #0f766e; }
+		.sjv h2 { font-size: 13px; margin: 14px 0 6px; }
+		.sjv table { width: 100%; border-collapse: collapse; }
+		.sjv .head td { vertical-align: top; }
+		.sjv .rule { border-bottom: 2px solid #0f766e; margin: 8px 0 12px; }
+		.sjv .grid td { padding: 3px 6px 3px 0; }
+		.sjv .items th { text-align: left; background: #f0fdfa; border-bottom: 1px solid #99f6e4; padding: 5px; }
+		.sjv .items td { border-bottom: 1px solid #e5e7eb; padding: 5px; vertical-align: top; }
+		.sjv .muted { color: #6b7280; }
+		.sjv .foot { margin-top: 24px; font-size: 10px; color: #6b7280; }
+	</style>
+
+	<table class="head">
+		<tr>
+			<td><h1>Sjayp Vet</h1><div class="muted">Veterinary telemedicine</div></td>
+			<td style="text-align: right">
+				<strong>Veterinary Prescription</strong><br />
+				{{ doc.name }}<br />
+				<span class="muted">Issued {{ doc.get_formatted("issued_on") }}</span>
+			</td>
+		</tr>
+	</table>
+	<div class="rule"></div>
+
+	<table class="grid">
+		<tr>
+			<td><strong>Veterinarian</strong><br />{{ doc.vet_name | e }}<br /><span class="muted">VCN {{ doc.vcn_registration_no | e }}</span></td>
+			<td><strong>Patient</strong><br />{{ doc.pet_name | e }}<br /><span class="muted">{{ doc.species }}{% if doc.breed %}, {{ doc.breed }}{% endif %}{% if doc.weight_kg %}, {{ doc.weight_kg }} kg{% endif %}</span></td>
+			<td><strong>Owner</strong><br />{{ doc.owner_name | e }}<br /><span class="muted">Consult {{ doc.consult }}</span></td>
+		</tr>
+	</table>
+
+	<h2>Medicines</h2>
+	<table class="items">
+		<thead>
+			<tr>
+				<th>Drug</th><th>Strength</th><th>Dose</th><th>Route</th><th>Frequency</th><th>Duration</th><th>Qty</th><th>Withdrawal</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for row in doc.items %}
+			<tr>
+				<td><strong>{{ row.drug | e }}</strong>{% if row.instructions %}<br /><span class="muted">{{ row.instructions | e }}</span>{% endif %}</td>
+				<td>{{ (row.strength or "") | e }}</td>
+				<td>{{ row.dose | e }}</td>
+				<td>{{ row.route }}</td>
+				<td>{{ row.frequency | e }}</td>
+				<td>{{ row.duration | e }}</td>
+				<td>{{ (row.quantity or "") | e }}</td>
+				<td>{{ (row.withdrawal_period or "-") | e }}</td>
+			</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+
+	{% if doc.notes %}<h2>Notes</h2><div>{{ doc.notes | e }}</div>{% endif %}
+
+	<div class="foot">
+		Issued electronically by {{ doc.vet_name | e }} (VCN {{ doc.vcn_registration_no | e }}) after a
+		telemedicine consultation. Controlled drugs are never issued through Sjayp Vet. If the animal's
+		condition worsens, take it to a veterinary clinic immediately.
+	</div>
+</div>
