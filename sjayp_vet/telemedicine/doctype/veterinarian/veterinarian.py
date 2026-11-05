@@ -1,9 +1,10 @@
+import re
 from itertools import pairwise
 
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import flt, get_time, getdate, now_datetime, today
+from frappe.utils import cint, flt, get_time, getdate, now_datetime, today
 
 from sjayp_vet.integrations import paystack
 from sjayp_vet.utils import normalize_ng_phone
@@ -24,10 +25,17 @@ class Veterinarian(Document):
 	def validate(self):
 		if self.phone:
 			self.phone = normalize_ng_phone(self.phone)
+		self.validate_numbers()
 		self.validate_availability()
 		self.validate_fees()
 		self.track_bank_changes()
 		self.guard_accepting_bookings()
+
+	def validate_numbers(self):
+		if self.account_number and not re.fullmatch(r"\d{10}", self.account_number):
+			frappe.throw(_("Account number must be exactly 10 digits (NUBAN)."))
+		if not 0 <= cint(self.years_of_experience) <= 60:
+			frappe.throw(_("Years of experience must be between 0 and 60."))
 
 	def validate_availability(self):
 		by_day = {}
@@ -76,7 +84,8 @@ class Veterinarian(Document):
 		if turning_on and not self.can_accept_bookings():
 			frappe.throw(
 				_(
-					"You can accept bookings once you are approved, your licence is current, your bank account is verified and your Google Calendar is connected."
+					"You can accept bookings once you are approved, your licence is current, "
+					"your bank account is verified and your Google Calendar is connected."
 				)
 			)
 		if self.verification_status != "Approved":

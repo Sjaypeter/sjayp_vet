@@ -1,0 +1,21 @@
+@import 'frappe-ui/style.css';
+
+/* Always light, whatever the device's dark-mode setting. */
+:root {
+	color-scheme: light;
+
+	/* Brand palette: change these five values to re-colour the portal. */
+	--brand-50: #eef7f2;
+	--brand-200: #acd9c0;
+	--brand-600: #2c7a55;
+	--brand-700: #226245;
+	--brand-800: #1b4d37;
+}
+
+.text-brand-700 { color: var(--brand-700); }
+.bg-brand-50 { background-color: var(--brand-50); }
+.bg-brand-700 { background-color: var(--brand-700); }
+.border-brand-200 { border-color: var(--brand-200); }
+.border-brand-700 { border-color: var(--brand-700); }
+.hover\:border-brand-600:hover { border-color: var(--brand-600); }
+.hover\:bg-brand-800:hover { background-color: var(--brand-800); }

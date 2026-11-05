@@ -1,0 +1,4 @@
+:include .gitignore
+node_modules/
+sjayp_vet/public/frontend/
+sjayp_vet/www/vet.html
