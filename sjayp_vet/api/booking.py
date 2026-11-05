@@ -2,7 +2,7 @@ import frappe
 from frappe import _
 from frappe.rate_limiter import rate_limit
 
-from sjayp_vet import booking
+from sjayp_vet import booking, chat
 from sjayp_vet.api.pets import _current_owner as current_owner
 from sjayp_vet.permissions import vet_of
 from sjayp_vet.telemedicine.doctype.veterinarian.veterinarian import require_reason
@@ -56,7 +56,7 @@ def my_consults():
 	rows = frappe.get_all(
 		"Teleconsultation",
 		filters={"pet_owner": current_owner(), "status": ["!=", "Expired"]},
-		fields=[*SUMMARY_FIELDS, "outcome"],
+		fields=[*SUMMARY_FIELDS, "outcome", "follow_up_until"],
 		order_by="scheduled_start desc",
 		limit=50,
 	)
@@ -76,9 +76,11 @@ def my_consults():
 		if pets
 		else {}
 	)
+	unread = chat.unread_counts([r.name for r in rows], "Owner")
 	for row in rows:
 		row.vet_name = vet_names.get(row.vet)
 		row.pet_name = pet_names.get(row.pet)
+		row.unread = unread.get(row.name, 0)
 	return rows
 
 

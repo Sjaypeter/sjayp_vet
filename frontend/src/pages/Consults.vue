@@ -1,13 +1,17 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
 import { Badge, Button, ErrorMessage } from "frappe-ui";
+import ChatPanel from "../components/ChatPanel.vue";
 import SlotPicker from "../components/SlotPicker.vue";
 import { call, downloadUrl, errorText } from "../api";
 import { dateTime, naira, STATUS_THEME } from "../format";
 
+const CHAT_STATUSES = ["Confirmed", "In Progress", "Awaiting Notes", "Completed", "Closed"];
+
 const consults = ref<any[]>([]);
 const documents = ref<Record<string, any>>({});
 const rescheduling = ref("");
+const chatting = ref("");
 const busy = ref("");
 const error = ref("");
 
@@ -70,6 +74,10 @@ async function showDocuments(c: any) {
 	}
 }
 
+function toggleChat(c: any) {
+	chatting.value = chatting.value === c.name ? "" : c.name;
+}
+
 onMounted(() => load().catch((e) => (error.value = errorText(e))));
 </script>
 
@@ -117,6 +125,13 @@ onMounted(() => load().catch((e) => (error.value = errorText(e))));
 				>
 					Join video call
 				</Button>
+				<Button v-if="CHAT_STATUSES.includes(c.status)" @click="toggleChat(c)">
+					Messages<span
+						v-if="c.unread"
+						class="ml-1 rounded-full bg-red-600 px-1.5 text-xs text-white"
+						>{{ c.unread }}</span
+					>
+				</Button>
 				<Button
 					v-if="c.status === 'Confirmed'"
 					@click="rescheduling = rescheduling === c.name ? '' : c.name"
@@ -131,6 +146,10 @@ onMounted(() => load().catch((e) => (error.value = errorText(e))));
 				<Button v-if="['Completed', 'Closed'].includes(c.status)" @click="showDocuments(c)"
 					>Summary and documents</Button
 				>
+			</div>
+
+			<div v-if="chatting === c.name">
+				<ChatPanel :consult="c.name" @read="c.unread = 0" />
 			</div>
 
 			<div v-if="rescheduling === c.name" class="rounded border border-dashed p-3">

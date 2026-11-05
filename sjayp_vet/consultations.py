@@ -102,3 +102,15 @@ def open_note(consult):
 	if not frappe.db.exists("Consult Note", consult.name):
 		frappe.get_doc({"doctype": "Consult Note", "consult": consult.name}).insert(ignore_permissions=True)
 	return consult.name
+
+
+def close_finished():
+	"""Completed consults whose follow-up window has ended become Closed (records and chat lock)."""
+	names = frappe.get_all(
+		"Teleconsultation",
+		filters={"status": "Completed", "follow_up_until": ["<", now_datetime()]},
+		pluck="name",
+	)
+	for name in names:
+		frappe.db.set_value("Teleconsultation", name, "status", "Closed")
+	return names
