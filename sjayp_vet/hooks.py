@@ -322,5 +322,4 @@ scheduler_events = {
 
 website_route_rules = [
 	{"from_route": "/vet/<path:app_path>", "to_route": "vet"},
-	{"from_route": "/sjayp_vet/<path:app_path>", "to_route": "sjayp_vet"},
 ]
