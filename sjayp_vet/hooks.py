@@ -283,3 +283,17 @@ fixtures = [
 		],
 	},
 ]
+
+permission_query_conditions = {
+	"Pet Owner": "sjayp_vet.permissions.pet_owner_query",
+	"Pet": "sjayp_vet.permissions.pet_query",
+	"Veterinarian": "sjayp_vet.permissions.veterinarian_query",
+	"Vet Time Off": "sjayp_vet.permissions.vet_time_off_query",
+}
+
+has_permission = {
+	"Pet Owner": "sjayp_vet.permissions.pet_owner_has_permission",
+	"Pet": "sjayp_vet.permissions.pet_has_permission",
+	"Veterinarian": "sjayp_vet.permissions.veterinarian_has_permission",
+	"Vet Time Off": "sjayp_vet.permissions.vet_time_off_has_permission",
+}

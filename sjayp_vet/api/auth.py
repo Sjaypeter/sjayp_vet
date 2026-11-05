@@ -1,0 +1,57 @@
+import frappe
+from frappe import _
+from frappe.rate_limiter import rate_limit
+from frappe.utils import cint, now_datetime, validate_email_address
+
+
+def create_pet_owner(email, full_name, phone, password, state=None, consent=False):
+	"""Create a Website User with the Pet Owner role and its Pet Owner record."""
+	if not cint(consent):
+		frappe.throw(_("You must accept the terms and the data-protection notice to sign up."))
+
+	email = validate_email_address((email or "").strip().lower(), throw=True)
+	full_name = (full_name or "").strip()
+	if not full_name:
+		frappe.throw(_("Full name is required."))
+	if frappe.db.exists("User", email):
+		frappe.throw(_("An account with this email already exists. Please log in."))
+
+	first_name, _sep, last_name = full_name.partition(" ")
+	user = frappe.get_doc(
+		{
+			"doctype": "User",
+			"email": email,
+			"first_name": first_name,
+			"last_name": last_name,
+			"send_welcome_email": 0,
+			"new_password": password,
+			"roles": [{"role": "Pet Owner"}],
+		}
+	).insert(ignore_permissions=True)
+
+	return frappe.get_doc(
+		{
+			"doctype": "Pet Owner",
+			"user": user.name,
+			"full_name": full_name,
+			"phone": phone,
+			"state": state,
+			"ndpa_consent_at": now_datetime(),
+		}
+	).insert(ignore_permissions=True)
+
+
+# Security review: public signup must be guest-accessible. It is POST-only, rate-limited
+# (5/hour per IP), consent-gated, and only ever creates a Website User with the Pet Owner role.
+@frappe.whitelist(allow_guest=True, methods=["POST"])  # nosemgrep
+@rate_limit(limit=5, seconds=60 * 60)
+def signup_owner(
+	email: str,
+	full_name: str,
+	phone: str,
+	password: str,
+	state: str | None = None,
+	consent: int = 0,
+):
+	owner = create_pet_owner(email, full_name, phone, password, state, consent)
+	return {"user": owner.user, "pet_owner": owner.name}
