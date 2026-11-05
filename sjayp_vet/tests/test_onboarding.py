@@ -1,8 +1,10 @@
+from io import BytesIO
 from unittest.mock import patch
 
 import frappe
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, today
+from pypdf import PdfWriter
 
 from sjayp_vet.api import onboarding, verification
 from sjayp_vet.api.auth import create_vet_applicant
@@ -27,6 +29,14 @@ def make_verifier():
 		).insert(ignore_permissions=True)
 
 
+def blank_pdf():
+	writer = PdfWriter()
+	writer.add_blank_page(width=72, height=72)
+	buffer = BytesIO()
+	writer.write(buffer)
+	return buffer.getvalue()
+
+
 def private_file_for(user):
 	frappe.set_user(user)
 	try:
@@ -35,7 +45,7 @@ def private_file_for(user):
 				{
 					"doctype": "File",
 					"file_name": f"licence-{frappe.generate_hash(length=6)}.pdf",
-					"content": b"%PDF-1.4 test licence",
+					"content": blank_pdf(),
 					"is_private": 1,
 				}
 			)
