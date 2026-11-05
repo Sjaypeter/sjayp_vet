@@ -290,6 +290,7 @@ permission_query_conditions = {
 	"Veterinarian": "sjayp_vet.permissions.veterinarian_query",
 	"Vet Time Off": "sjayp_vet.permissions.vet_time_off_query",
 	"Teleconsultation": "sjayp_vet.permissions.teleconsultation_query",
+	"Vet Google Connection": "sjayp_vet.permissions.vet_google_connection_query",
 }
 
 has_permission = {
@@ -298,6 +299,7 @@ has_permission = {
 	"Veterinarian": "sjayp_vet.permissions.veterinarian_has_permission",
 	"Vet Time Off": "sjayp_vet.permissions.vet_time_off_has_permission",
 	"Teleconsultation": "sjayp_vet.permissions.teleconsultation_has_permission",
+	"Vet Google Connection": "sjayp_vet.permissions.vet_google_connection_has_permission",
 }
 
 scheduler_events = {

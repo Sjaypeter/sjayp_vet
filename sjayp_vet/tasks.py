@@ -2,12 +2,13 @@ import frappe
 from frappe import _
 from frappe.utils import today
 
-from sjayp_vet import booking, payments
+from sjayp_vet import booking, meet, payments
 
 
 def every_five_minutes():
 	booking.expire_holds()
 	payments.submit_pending_refunds()
+	meet.retry_missing_meet_links()
 
 
 def daily():

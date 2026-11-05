@@ -113,7 +113,9 @@ def apply_verified_payment(tx):
 	if consult.payment_status != "Paid" and _can_confirm(consult):
 		consult.update({"status": "Confirmed", "payment_status": "Paid", "paid_on": now_datetime()})
 		consult.save(ignore_permissions=True)
-		# Phase 6: create the Meet event here; Phase 10: send the confirmation.
+		frappe.enqueue(
+			"sjayp_vet.meet.ensure_meet", consult=consult.name, queue="short", enqueue_after_commit=True
+		)  # Phase 10 adds the confirmation message
 	else:
 		_orphan(payment, consult)
 	return payment.status

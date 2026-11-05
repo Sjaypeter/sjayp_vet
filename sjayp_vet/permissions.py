@@ -129,3 +129,20 @@ def teleconsultation_has_permission(doc, ptype=None, user=None, debug=False):
 		return True
 	owner, vet = owner_of(user), vet_of(user)
 	return (bool(owner) and doc.pet_owner == owner) or (bool(vet) and doc.vet == vet)
+
+
+# ---------- Vet Google Connection ----------
+def vet_google_connection_query(user=None):
+	user = user or frappe.session.user
+	if is_staff(user):
+		return ""
+	vet = vet_of(user)
+	return f"`tabVet Google Connection`.`vet` = {frappe.db.escape(vet)}" if vet else DENY_ALL
+
+
+def vet_google_connection_has_permission(doc, ptype=None, user=None, debug=False):
+	user = user or frappe.session.user
+	if is_staff(user):
+		return True
+	vet = vet_of(user)
+	return bool(vet) and doc.vet == vet
